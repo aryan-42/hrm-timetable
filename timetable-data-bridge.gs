@@ -2,8 +2,8 @@
  * XIM TIMETABLE — STAGING PUSH BRIDGE (v8)
  *
  * Reads the official class schedules, strips struck-through (cancelled) classes,
- * and pushes each term to its Supabase staging row. Nothing reaches students
- * until an approver publishes it in the app.
+ * and pushes each term to its Supabase staging row. push_staging publishes it
+ * straight away unless the sheet looks broken, in which case an approver decides.
  *
  * v8 fixes the repeated DEADLINE_EXCEEDED / drive.files.copy failures:
  *   - skips all work when a sheet hasn't been modified since the last push
@@ -22,6 +22,7 @@
 const TERMS = [
   { term: 4, row: 1, fileId: "1o766BFepifra3xqzfin-6neuo4HBNRy6" }, // Term IV
   { term: 5, row: 5, fileId: "1AepdHDxX9lCATxaQwrv9_Hv7v6nKYSzq" }, // Term V
+  { term: 6, row: 6, fileId: "1wAbPuEjaYwuv_MsPW6e0Xf4tZn2qAp_6" }, // Term VI
 ];
 
 const SUPABASE_RPC  = "https://atfkuxvjrypsdxxmsmnm.supabase.co/rest/v1/rpc/push_staging";
@@ -73,8 +74,8 @@ function pushStaging() {
 
 /** Force a push even when nothing changed (use after editing this script). */
 function forcePush() {
-  PropertiesService.getScriptProperties().deleteProperty("lastMod_4");
-  PropertiesService.getScriptProperties().deleteProperty("lastMod_5");
+  const props = PropertiesService.getScriptProperties();
+  TERMS.forEach(function (t) { props.deleteProperty("lastMod_" + t.term); });
   pushStaging();
 }
 

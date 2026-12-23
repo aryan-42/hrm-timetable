@@ -67,7 +67,7 @@ function scanSplitCourses(text: string): Set<string> {
   return new Set(Object.keys(A).filter((c) => B[c]));
 }
 
-type Entry = { code: string; section: string | null; session: number };
+type Entry = { code: string; section: string | null; faculty: string | null; session: number };
 
 function parseCell(cell: string, split: Set<string>): Entry[] {
   const out: Entry[] = [];
@@ -77,11 +77,39 @@ function parseCell(cell: string, split: Set<string>): Entry[] {
     const m = tok.match(TOKEN_RE);
     if (!m) continue;
     const code = m[1], mod = m[2] || null;
-    let section: string | null = null;
-    if (mod && (mod === "A" || mod === "B" || mod === "A&B") && split.has(code)) section = mod;
-    out.push({ code, section, session: +m[3] });
+    let section: string | null = null, faculty: string | null = null;
+    if (mod) {
+      if ((mod === "A" || mod === "B" || mod === "A&B") && split.has(code)) section = mod;
+      else faculty = mod;
+    }
+    out.push({ code, section, faculty, session: +m[3] });
   }
   return out;
+}
+
+// Courses where each professor numbers sessions from 1 (BLO_LKJ1 and BLO_RGP1 are
+// different classes), so the session number alone doesn't identify a class.
+const PER_FACULTY_SESSIONS = new Set(["BLO"]);
+const sessionId = (e: Entry) =>
+  PER_FACULTY_SESSIONS.has(e.code) && e.faculty ? `${e.session} (${e.faculty})` : String(e.session);
+
+// Which slot each grid column holds, read from the sheet's own header row. Terms
+// differ: Term VI has no 8:00 column, so fixed positions would shift every class
+// one slot early. Falls back to the Term IV/V layout if no header is recognised.
+const DEFAULT_COLS: [number, number][] = [[2,1],[3,2],[4,3],[5,4],[6,5],[7,6],[8,7]];
+function slotColumns(rows: string[][]): [number, number][] {
+  for(const r of rows){
+    if(!/^date$/i.test((r[0]||"").trim())) continue;
+    const map: [number, number][] = [];
+    for(let ci=2;ci<r.length;ci++){
+      const m=(r[ci]||"").match(/(\d{1,2}):(\d{2})\s*([AP])M/i); if(!m) continue;
+      const h=+m[1]%12+(/p/i.test(m[3])?12:0);
+      const slot=Object.keys(SLOTS).find((s) => SLOTS[+s] === `${h % 12 || 12}:${m[2]}`);
+      if(slot) map.push([ci,+slot]);
+    }
+    if(map.length) return map;
+  }
+  return DEFAULT_COLS;
 }
 
 type Snap = Record<string, { date: number; slot: number }>;
@@ -89,6 +117,7 @@ type Snap = Record<string, { date: number; slot: number }>;
 function snapshot(csv: string): Snap {
   const split = scanSplitCourses(csv);
   const rows = parseCSV(csv);
+  const cols = slotColumns(rows);
   const snap: Snap = {};
   for (const r of rows) {
     const dt = parseDate(r[0]);
@@ -96,11 +125,11 @@ function snapshot(csv: string): Snap {
     const first = (r[2] || "").trim();
     // a whole-day holiday/exam banner occupies the first slot and parses to nothing
     if (first && !parseCell(first, split).length && !/^reserve$/i.test(first)) continue;
-    for (const [ci, slot] of [[2, 1], [3, 2], [4, 3], [5, 4], [6, 5], [7, 6], [8, 7]] as const) {
+    for (const [ci, slot] of cols) {
       const cell = (r[ci] || "").trim();
       if (!cell || /^reserve$/i.test(cell)) continue;
       for (const e of parseCell(cell, split)) {
-        snap[`${e.code}|${e.section || ""}|${e.session}`] = { date: dt.getTime(), slot };
+        snap[`${e.code}|${e.section || ""}|${sessionId(e)}`] = { date: dt.getTime(), slot };
       }
     }
   }
@@ -140,7 +169,7 @@ function diff(before: string, after: string): Change[] {
 
 /* ---------- delivery ---------- */
 
-const ROW_TO_TERM: Record<number, number> = { 1: 4, 5: 5 };
+const ROW_TO_TERM: Record<number, number> = { 1: 4, 5: 5, 6: 6 };
 
 // Public half of the VAPID pair — identical to VAPID_PUBLIC in index.html.
 const VAPID_PUBLIC =

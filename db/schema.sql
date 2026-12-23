@@ -21,7 +21,7 @@ $$;
 
 
 -- ---------------------------------------------------------------------
--- Timetable: one row per term. id = term row (1 = Term IV, 5 = Term V)
+-- Timetable: one row per term. id = term row (1 = Term IV, 5 = Term V, 6 = Term VI)
 --
 --  staging  <- written by the Apps Script every few hours
 --  csv      <- promoted from staging only when an approver publishes

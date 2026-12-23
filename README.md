@@ -23,7 +23,7 @@ where the two differ, the official sheet and faculty are the final word.
   *Personal records, not the official register.*
 - **Exam schedules** — mid-term and end-term, filtered to each student's own papers,
   with time, venue and invigilating faculty.
-- **Multi-term** — Term IV and Term V both configured; the app picks the active term
+- **Multi-term** — Terms IV, V and VI are configured; the app picks the active term
   by date. Preferences and attendance are stored per term so they never collide.
 - **Automatic publishing** — a change in the sheet reaches the batch on the next
   sync, with no human step. A sanity check holds the update for an approver only
