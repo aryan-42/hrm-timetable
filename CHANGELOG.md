@@ -7,6 +7,8 @@
   The Term VI sheet has no 8:00 column, which would have put every class one slot early.
 - BLO sessions are tracked per professor: `BLO_LKJ1` and `BLO_RGP1` are different
   classes but shared one attendance record and one change-tracking entry.
+- Signed-in students see a "Turn on notifications" card on the Today tab until they
+  enable or dismiss it. The card and the Me tab list what is and isn't sent.
 - **Fixed:** exam days with no papers entered in the app said "No exam for you".
   They now point to the official exam notice.
 - **Fixed:** a student with no enrolment row for the term was given their Term IV

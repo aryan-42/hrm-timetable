@@ -153,6 +153,13 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
 .mebtn{background:var(--ink);color:#fff;border:none;padding:.6rem .9rem;font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
 .mebtn.alt{background:var(--panel);color:var(--ink);border:1.5px solid var(--ink)}
 
+/* what notifications cover */
+.pinfo{list-style:none;margin:.55rem 0 0;font-size:.8rem;font-weight:600}
+.pinfo li{padding:.12rem 0}
+.pinfo li.no{color:var(--mut)}
+.pex{margin-top:.5rem;padding:.45rem .6rem;background:var(--paper);border-left:3px solid var(--ink);font-size:.76rem;font-weight:700}
+.pex small{display:block;font-weight:600;color:var(--mut)}
+
 /* key-dates collapse */
 .kdtoggle{background:none;border:none;font-family:'Hanken Grotesk',sans-serif;font-size:.66rem;font-weight:800;
   letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-decoration:underline;padding:0}
@@ -780,6 +787,33 @@ async function disablePush(){
   pushReady=false; toast("Notifications off"); renderTab();
 }
 
+// Says exactly what notify-changes sends, so keep the two in step.
+function pushInfoHTML(){
+  const c=esc(prefs.courses[0]||"");
+  const listed=roster&&roster.courses.length;
+  return `<ul class="pinfo">
+      <li>\u2713 Your class is moved to another day or time</li>
+      <li>\u2713 Your class is cancelled</li>
+      <li>\u2713 A new class is added for you</li>
+      <li class="no">\u2715 Not sent: room changes, exam papers, or manual updates shown in the app</li>
+    </ul>
+    <div class="pex"><small>Example</small>${c} S4: Wed 13 Jan 2:30 \u2192 Thu 14 Jan 11:30</div>
+    <div class="exmeta" style="margin-top:.5rem">${listed?"Only for your officially enrolled courses and section."
+      :`These start once the official ${TERM.name} course list is loaded for you.`} Can arrive a few hours after the sheet changes.</div>`;
+}
+// Today-tab prompt for signed-in students who haven't enabled or dismissed it.
+function pushCardHTML(){
+  const st=pushState();
+  if(!user||sGet("tt-push-dismissed")||(st!=="off"&&st!=="ios-needs-install"))return"";
+  const ios=st==="ios-needs-install";
+  return `<div class="mecard" id="pushCard" style="margin-top:1rem;border:2px solid var(--ink)">
+    <div class="mt">Get notified when your classes change</div>
+    ${pushInfoHTML()}
+    ${ios?`<div class="mv" style="margin-top:.6rem">On iPhone, first add this app to your home screen: Share \u2192 Add to Home Screen, then open it from there. Needs iOS 16.4 or later.</div>`:""}
+    <div class="mebtns">${ios?"":`<button class="mebtn" id="pushCardOn">Turn on notifications</button>`}
+      <button class="mebtn alt" id="pushCardNo">${ios?"Got it":"Not now"}</button></div></div>`;
+}
+
 async function loginGoogle(){
   if(!sb){toast("Sign-in isn't configured yet");return;}
   const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
@@ -975,12 +1009,15 @@ function renderToday(){
   const reviewPanel=pend&&isApprover?reviewHTML():"";
   $("tab-today").innerHTML=
     `<div class="upnext"><span class="lbl">Up next</span>${upNextHTML()}</div>`
-    +ovHTML+pendNote+reviewPanel+diffHTML()+keyChipsHTML()
+    +ovHTML+pendNote+reviewPanel+diffHTML()+pushCardHTML()+keyChipsHTML()
     +(later.length?`<div class="slab">Later today</div>`+later.map(e=>clsRow(e,ts)).join(""):"")
     +(done.length?`<div class="slab">Earlier · tap if you missed one</div>`+done.map(e=>clsRow(e,ts)).join(""):"");
   const d=$("diffDismiss");
   if(d)d.addEventListener("click",()=>{pendingDiff=null;sSet("tt-diff",null);renderTab();});
   document.querySelectorAll("[data-ovdel]").forEach(b=>b.addEventListener("click",()=>deactivateOverride(b.dataset.ovdel)));
+  const pcOn=$("pushCardOn"),pcNo=$("pushCardNo");
+  if(pcOn)pcOn.addEventListener("click",enablePush);
+  if(pcNo)pcNo.addEventListener("click",()=>{sSet("tt-push-dismissed",1);toast("You can turn these on later in the Me tab");renderTab();});
   const ap=$("rApprove"); if(ap)ap.addEventListener("click",approveStaging);
   const rj=$("rReject"); if(rj)rj.addEventListener("click",()=>{toast("Left unpublished — fix the sheet, it re-checks next sync");});
 }
@@ -1117,8 +1154,8 @@ function renderMe(){
       :`<div class="mv">No active overrides. Anything you publish above appears here so it can be removed later.</div>`}</div>`:""}
     ${(()=>{const st=pushState();
       const copy={
-        on:          ["Notifications are on","You'll get a push when one of <em>your</em> subjects moves, is cancelled or is added. Changes to other courses stay silent."],
-        off:         ["Get told when your schedule changes","A push the moment the sheet changes one of your own classes — no need to keep the app open."],
+        on:          ["Notifications are on","You'll get a notification on this device when:"],
+        off:         ["Get told when your schedule changes","You'll get a notification on this device, even with the app closed, when:"],
         signin:      ["Sign in to turn on notifications","Notifications are matched to your courses and section, so the app needs to know who you are."],
         blocked:     ["Notifications are blocked","Your browser is refusing them for this site. Re-allow notifications in site settings, then come back."],
         "ios-needs-install":["Install the app to get notifications","On iPhone, notifications only work once the app is on your home screen — Share → Add to Home Screen, then open it from there. Needs iOS 16.4 or later."],
@@ -1126,6 +1163,7 @@ function renderMe(){
       }[st];
       return `<div class="mecard"><div class="mt">${copy[0]}</div>
         <div class="mv">${copy[1]}</div>
+        ${st==="on"||st==="off"?pushInfoHTML():""}
         ${st==="on"?`<div class="mebtns"><button class="mebtn alt" id="pushOff">Turn off</button></div>`:""}
         ${st==="off"?`<div class="mebtns"><button class="mebtn" id="pushOn">Turn on notifications</button></div>`:""}
       </div>`;})()}
