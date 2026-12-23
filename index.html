@@ -799,7 +799,7 @@ function pushInfoHTML(){
     </ul>
     <div class="pex"><small>Example</small>${c} S4: Wed 13 Jan 2:30 \u2192 Thu 14 Jan 11:30</div>
     <div class="exmeta" style="margin-top:.5rem">${listed?"Only for your officially enrolled courses and section."
-      :`These start once the official ${TERM.name} course list is loaded for you.`} Can arrive a few hours after the sheet changes.</div>`;
+      :`These start once the official ${TERM.name} course list is loaded for you.`} Usually arrives within 15 minutes of a sheet change.</div>`;
 }
 // Today-tab prompt for signed-in students who haven't enabled or dismissed it.
 function pushCardHTML(){
@@ -1433,7 +1433,16 @@ $("retryBtn").addEventListener("click",()=>{show("loadingView");boot();});
 $("googleBtn").addEventListener("click",loginGoogle);
 $("skipBtn").addEventListener("click",()=>{ if(data)renderSetup(); });
 (function(){var a=document.getElementById("officialLink");if(a)a.href=SHEET_VIEW_URL;})();
+// Refresh when a push arrives or the app is reopened, instead of waiting for the poll.
+// Skipped on Me and Setup, where a re-render would wipe a half-filled form.
+function refreshIfSafe(){
+  if(data&&curTab!=="me"&&!$("mainView").classList.contains("hide"))syncNow(true);
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&Date.now()-(fetchedAt||0)>60000)refreshIfSafe();
+});
 if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.type==="schedule-changed")refreshIfSafe();});
   window.addEventListener("load",function(){
     navigator.serviceWorker.register("sw.js").catch(function(){/* offline support is optional */});
   });

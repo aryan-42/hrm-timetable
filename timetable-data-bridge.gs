@@ -15,8 +15,8 @@
  * 1. script.google.com on the COLLEGE account -> paste this file
  * 2. Services (+) -> add "Drive API" (identifier: Drive)
  * 3. Project Settings -> Script Properties -> add PUSH_SECRET
- * 4. Triggers -> pushStaging -> time-driven -> EVERY 4 HOURS (hourly is unnecessary;
- *    the schedule changes a few times a term and students still poll every 10 min)
+ * 4. Run setupTrigger once -> checks the sheets every 5 minutes. Unchanged sheets are
+ *    skipped after a quick modified-time lookup, so most runs do almost nothing.
  */
 
 const TERMS = [
@@ -31,8 +31,27 @@ const PUSH_SECRET = PropertiesService.getScriptProperties().getProperty("PUSH_SE
 
 const TMP_PREFIX = "tt-tmp-";
 
-/* ---------------- entry point ---------------- */
-function pushStaging() {
+// Wait until a sheet has been left alone this long before publishing. Moving a class
+// is a delete and then an add; publishing in between would alert "Cancelled" by mistake.
+const SETTLE_MS = 3 * 60 * 1000;
+
+/* ---------------- entry points ---------------- */
+/** Run by the timer. */
+function pushStaging() { run_(false); }
+
+/** Push every term now, changed or not (use after editing this script). */
+function forcePush() { run_(true); }
+
+/** Run once: replaces any existing pushStaging timer with a 5-minute one. */
+function setupTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === "pushStaging") ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger("pushStaging").timeBased().everyMinutes(5).create();
+  Logger.log("pushStaging will run every 5 minutes");
+}
+
+function run_(force) {
   if (!PUSH_SECRET) throw new Error(
     'PUSH_SECRET not set. Project Settings -> Script Properties -> add key "PUSH_SECRET".');
 
@@ -43,23 +62,22 @@ function pushStaging() {
     return;
   }
   try {
-    cleanupOrphans_();                       // remove temp copies left by crashed runs
     const props = PropertiesService.getScriptProperties();
     const errors = [];
 
     TERMS.forEach(function (t) {
       try {
-        // Skip entirely if the sheet has not changed since we last pushed it.
-        // This is what stops the hourly Drive-copy churn.
-        const modified = String(Drive.Files.get(t.fileId).modifiedDate ||
-                                Drive.Files.get(t.fileId).modifiedTime || "");
+        const modified = DriveApp.getFileById(t.fileId).getLastUpdated().getTime();
         const key = "lastMod_" + t.term;
-        if (modified && props.getProperty(key) === modified) {
-          Logger.log("Term " + t.term + ": unchanged, skipped");
-          return;
+        if (!force) {
+          if (props.getProperty(key) === String(modified)) return;   // unchanged
+          if (Date.now() - modified < SETTLE_MS) {
+            Logger.log("Term " + t.term + ": still being edited, will retry");
+            return;
+          }
         }
         pushOneTerm_(t);
-        if (modified) props.setProperty(key, modified);
+        props.setProperty(key, String(modified));
       } catch (e) {
         errors.push("Term " + t.term + ": " + e.message);
         Logger.log("Term " + t.term + " FAILED: " + e.message);
@@ -72,15 +90,9 @@ function pushStaging() {
   }
 }
 
-/** Force a push even when nothing changed (use after editing this script). */
-function forcePush() {
-  const props = PropertiesService.getScriptProperties();
-  TERMS.forEach(function (t) { props.deleteProperty("lastMod_" + t.term); });
-  pushStaging();
-}
-
 /* ---------------- one term ---------------- */
 function pushOneTerm_(t) {
+  cleanupOrphans_();                         // remove temp copies left by crashed runs
   const tmpId = copyWithRetry_(t.fileId);
   let csv;
   try {

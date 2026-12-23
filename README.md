@@ -40,7 +40,7 @@ where the two differ, the official sheet and faculty are the final word.
 ```
 Official class schedule (Google Sheets, college-owned, one file per term)
         │
-        │  Apps Script on a college account, every few hours.
+        │  Apps Script on a college account, every 5 minutes.
         │  Skips entirely when the sheet hasn't changed.
         │  Strips struck-through (cancelled) classes before export.
         ▼
@@ -105,10 +105,11 @@ To preview locally, open `index.html` directly or run `python3 -m http.server`.
 3. Project Settings → **Script Properties** → add `PUSH_SECRET`
    (the value is deliberately not in this repository)
 4. Run `forcePush` once and authorise
-5. Triggers → `pushStaging`, time-driven, every 4 hours
+5. Run `setupTrigger` once; it checks the sheets every 5 minutes
 
-`pushStaging` skips any term whose sheet is unmodified, so most runs finish in a
-second. `forcePush` ignores that check — use it after editing the script.
+`pushStaging` skips any term whose sheet is unmodified, and waits until a changed sheet
+has been left alone for 3 minutes so half-finished edits don't alert students.
+`forcePush` ignores both checks — use it after editing the script.
 
 ### Notification setup
 
