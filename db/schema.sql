@@ -16,7 +16,8 @@
 -- ---------------------------------------------------------------------
 create or replace function public.is_xim_email()
 returns boolean language sql stable as $$
-  select coalesce(auth.jwt() ->> 'email', '') ilike '%xim.edu.in'
+  -- the @ and dots matter: a bare '%xim.edu.in' also accepts notxim.edu.in
+  select coalesce(auth.jwt() ->> 'email', '') ~* '@([a-z0-9-]+\.)*xim\.edu\.in$'
 $$;
 
 
@@ -168,8 +169,9 @@ create policy "overrides_insert" on public.overrides
 create policy "overrides_update" on public.overrides
   for update to authenticated
   using (
-    exists (select 1 from public.approvers a
-            where a.roll = upper(split_part(coalesce(auth.jwt() ->> 'email',''),'@',1)))
+    public.is_xim_email()
+    and exists (select 1 from public.approvers a
+                where a.roll = upper(split_part(coalesce(auth.jwt() ->> 'email',''),'@',1)))
   );
 
 
@@ -304,8 +306,9 @@ alter table public.publish_log enable row level security;
 
 create policy publish_log_read_approver on public.publish_log
   for select to authenticated
-  using (exists (select 1 from public.approvers a
-                 where a.roll = upper(split_part(coalesce(auth.jwt() ->> 'email',''),'@',1))));
+  using (public.is_xim_email()
+         and exists (select 1 from public.approvers a
+                     where a.roll = upper(split_part(coalesce(auth.jwt() ->> 'email',''),'@',1))));
 
 
 -- ---------------------------------------------------------------------------
@@ -328,5 +331,7 @@ alter table public.push_subscriptions enable row level security;
 
 create policy push_subs_own on public.push_subscriptions
   for all to authenticated
-  using      (roll = upper(split_part(coalesce(auth.jwt() ->> 'email',''),'@',1)))
-  with check (roll = upper(split_part(coalesce(auth.jwt() ->> 'email',''),'@',1)));
+  using      (public.is_xim_email()
+              and roll = upper(split_part(coalesce(auth.jwt() ->> 'email',''),'@',1)))
+  with check (public.is_xim_email()
+              and roll = upper(split_part(coalesce(auth.jwt() ->> 'email',''),'@',1)));

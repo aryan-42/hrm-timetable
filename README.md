@@ -7,7 +7,7 @@ section and electives — with attendance tracking, exam schedules and calendar 
 **Not an official XIM University application.** It mirrors the official class schedule;
 where the two differ, the official sheet and faculty are the final word.
 
-🔗 **Live:** https://hrm-t5-schedule.netlify.app
+🔗 **Live:** https://hrm-t6-schedule.netlify.app
 
 ---
 

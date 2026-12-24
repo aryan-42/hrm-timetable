@@ -118,7 +118,8 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
 .day .dname .tdy{color:#fff;background:var(--red);font-family:'Hanken Grotesk',sans-serif;font-size:.58rem;font-weight:800;letter-spacing:.12em;padding:.13rem .4rem;margin-left:.55rem;vertical-align:3px}
 .day .dcount{font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .day.istoday .dname{color:var(--red)}
-.day .sp{background:var(--red);color:#fff;padding:.75rem 1rem;font-weight:700}
+.day .sp{background:var(--ink);color:#fff;padding:.75rem 1rem;font-weight:700}
+.day .sp.exam{background:var(--red)}
 .day .sp.hol{background:var(--green)}
 .day .sp .splbl{font-family:'Anton',sans-serif;font-size:.76rem;letter-spacing:.12em;margin-right:.6rem}
 .nilday{background:var(--panel);border:1.5px dashed var(--line);padding:.55rem .9rem;font-size:.78rem;font-weight:600;color:var(--mut)}
@@ -159,6 +160,14 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
 .pinfo li.no{color:var(--mut)}
 .pex{margin-top:.5rem;padding:.45rem .6rem;background:var(--paper);border-left:3px solid var(--ink);font-size:.76rem;font-weight:700}
 .pex small{display:block;font-weight:600;color:var(--mut)}
+
+/* install card */
+.inst{display:flex;gap:.8rem;align-items:center}
+.inst img{width:48px;height:48px;flex-shrink:0}
+.inst .mt{margin-bottom:.15rem}
+.steps{list-style:none;margin:.55rem 0 0;font-size:.85rem;font-weight:600}
+.steps li{display:flex;gap:.6rem;align-items:center;padding:.28rem 0}
+.steps b.n{background:var(--ink);color:#fff;width:22px;height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.72rem}
 
 /* key-dates collapse */
 .kdtoggle{background:none;border:none;font-family:'Hanken Grotesk',sans-serif;font-size:.66rem;font-weight:800;
@@ -256,7 +265,7 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
   <header>
     <div>
       <h1 id="termTitle">Term <em>IV</em></h1>
-      <div class="sub">Timetable · MBA-HRM 2025–27 · XIM · BUILD v8.5</div>
+      <div class="sub">Timetable · MBA-HRM 2025–27 · XIM · BUILD v8.6</div>
     </div>
     <div class="hbtns">
       <button class="icon-btn" id="refreshBtn" title="Re-sync now">
@@ -413,6 +422,8 @@ const EXAMS = [
   {date:"2026-09-11", start:"10:00", course:"HRAN",  phase:"End-Term", faculty:"Prof. Faiz Ahamad"},
   {date:"2026-09-12", start:"10:00", course:"CMAC",  phase:"End-Term", faculty:"Prof. Arup Roy Chowdhury & Prof. Subhra Pattnaik"},
 ];
+const fmtShort=t=>fmt12(t).slice(0,-3);          // "2:30", for lists where AM/PM is obvious
+const fmtClock=d=>fmt12(pad(d.getHours())+":"+pad(d.getMinutes()));
 function fmt12(t){const p=t.split(":"),h=+p[0];return (h%12||12)+":"+p[1]+" "+(h>=12?"PM":"AM");}
 const SPANS = [
   {kind:"EXAM", text:"Mid Term Exam",  from:"2026-07-27", to:"2026-07-30"},
@@ -532,6 +543,8 @@ function parseCell(cell){
   }
   return entries;
 }
+// The sheet names holidays without the word "holiday".
+const HOLIDAY_RE=/holiday|\bholi\b|(1st|3rd|first|third) saturday|jayanti|puja|diwali|dussehra|republic day|independence day|good friday|christmas|\be?id[- ]?ul|muharram|utkal div|feast of|festive break/i;
 function parseSchedule(csvText){
   SPLIT_COURSES=scanSplitCourses(csvText);   // must run before any token parsing
   const rows=parseCSV(csvText);
@@ -550,7 +563,7 @@ function parseSchedule(csvText){
     const rec={date:dt.getTime(),day:(r[1]||"").trim(),note:(r[9]||"").trim(),special:null,slots:[]};
     const first=(r[2]||"").trim();
     if(first && !parseCell(first).length && !/^reserve$/i.test(first)){
-      const k=/holiday/i.test(first)?"HOL":/exam/i.test(first)?"EXAM":"NOTE";
+      const k=HOLIDAY_RE.test(first)?"HOL":/exam/i.test(first)?"EXAM":"NOTE";
       rec.special={kind:k,text:first.replace(/\\/g,"").replace(/\s+/g," ")};
     }else{
       for(const[ci,slot]of cols){
@@ -624,15 +637,22 @@ async function loadCloud(){
     const {data:d,error}=await sb.from("user_prefs").select("section,courses,attendance").eq("user_id",user.id).eq("term",TERM.id).maybeSingle();
     if(error||!d)return;
     prefs={section:d.section,courses:d.courses}; sSet("tt-prefs-t"+TERM.id,prefs);
-    if(d.attendance&&typeof d.attendance==="object"){attendance=d.attendance; sSet("tt-att",attendance);}
+    if(attUnsaved())await saveCloud(true);      // marks made offline win over the older cloud copy
+    else if(d.attendance&&typeof d.attendance==="object"){attendance=d.attendance; sSet("tt-att-t"+TERM.id,attendance);}
   }catch(e){}
 }
+// Set to the user's id while attendance on this device hasn't reached the cloud.
+const attUnsaved=()=>!!user&&sGet("tt-att-unsaved-t"+TERM.id)===user.id;
 async function saveCloud(silent){
   if(!sb||!user||!prefs)return;
+  const sent=JSON.stringify(attendance);
   try{
     const {error}=await sb.from("user_prefs").upsert({user_id:user.id,term:TERM.id,email:user.email,section:prefs.section,courses:prefs.courses,attendance,updated_at:new Date().toISOString()},{onConflict:"user_id,term"});
     if(error){ if(!silent)toast("Cloud save failed: "+error.message); }
-    else if(!silent)toast("Saved to your college ID");
+    else{
+      if(sent===JSON.stringify(attendance))sSet("tt-att-unsaved-t"+TERM.id,null);
+      if(!silent)toast("Saved to your college ID");
+    }
   }catch(e){}
 }
 let roster=null; // {roll,name,courses} from the official enrollment list
@@ -804,14 +824,52 @@ function pushInfoHTML(){
 // Today-tab prompt for signed-in students who haven't enabled or dismissed it.
 function pushCardHTML(){
   const st=pushState();
-  if(!user||sGet("tt-push-dismissed")||(st!=="off"&&st!=="ios-needs-install"))return"";
-  const ios=st==="ios-needs-install";
+  if(!user||sGet("tt-push-dismissed")||st!=="off")return"";
   return `<div class="mecard" id="pushCard" style="margin-top:1rem;border:2px solid var(--ink)">
     <div class="mt">Get notified when your classes change</div>
     ${pushInfoHTML()}
-    ${ios?`<div class="mv" style="margin-top:.6rem">On iPhone, first add this app to your home screen: Share \u2192 Add to Home Screen, then open it from there. Needs iOS 16.4 or later.</div>`:""}
-    <div class="mebtns">${ios?"":`<button class="mebtn" id="pushCardOn">Turn on notifications</button>`}
-      <button class="mebtn alt" id="pushCardNo">${ios?"Got it":"Not now"}</button></div></div>`;
+    <div class="mebtns"><button class="mebtn" id="pushCardOn">Turn on notifications</button>
+      <button class="mebtn alt" id="pushCardNo">Not now</button></div></div>`;
+}
+
+/* ================= INSTALL ================= */
+// Chrome and Edge hand over an install prompt to trigger later; iOS has none, so
+// iPhone gets the steps instead. Any other browser shows no card.
+let installPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;refreshPrompts();});
+window.addEventListener("appinstalled",()=>{installPrompt=null;refreshPrompts();});
+// Me and Setup hold forms that a re-render would wipe.
+function refreshPrompts(){if(curTab==="today"&&data&&prefs&&!$("mainView").classList.contains("hide"))renderToday();}
+function installState(){
+  if(isStandalone())return "installed";
+  if(isIOS())return "ios";
+  return installPrompt?"ready":"none";
+}
+async function installApp(){
+  const p=installPrompt; if(!p)return;
+  installPrompt=null;                        // each prompt can only be used once
+  try{await p.prompt();await p.userChoice;}catch(e){}
+  renderTab();
+}
+const SHARE_ICON=`<svg width="15" height="18" viewBox="0 0 15 18" fill="none" stroke="#2456D6" stroke-width="1.7" style="vertical-align:-3px" aria-hidden="true"><path d="M4.5 6.5H1.5v10h12v-10h-3M7.5 11V1.5M4.5 4.2l3-3 3 3"/></svg>`;
+function installCardHTML(onMe){
+  const st=installState(), ios=st==="ios";
+  if(!ios&&st!=="ready")return"";
+  if(!onMe&&sGet("tt-install-dismissed"))return"";
+  const btns=(ios?"":`<button class="mebtn" data-install>Install app</button>`)
+    +(onMe?"":`<button class="mebtn alt" id="installNo">${ios?"Got it":"Not now"}</button>`);
+  return `<div class="mecard"${onMe?"":` style="margin-top:1rem;border:2px solid var(--ink)"`}>
+    <div class="inst"><img src="icon-192.png" alt=""><div><div class="mt">Install the app</div>
+      <div class="mv">${ios?"Needed on iPhone to get notified when your classes change.":"Opens from your home screen, full screen, and works offline."}</div></div></div>
+    ${ios?`<ul class="steps"><li><b class="n">1</b><span>Tap Share ${SHARE_ICON} in Safari</span></li>
+      <li><b class="n">2</b><span>Choose <b>Add to Home Screen</b></span></li>
+      <li><b class="n">3</b><span>Open Timetable from your home screen and sign in</span></li></ul>`:""}
+    ${btns?`<div class="mebtns">${btns}</div>`:""}</div>`;
+}
+// One card at a time. iPhone can't receive notifications until installed, so
+// install leads there; elsewhere notifications matter more.
+function promptCardHTML(){
+  return installState()==="ios"?installCardHTML():pushCardHTML()||installCardHTML();
 }
 
 async function loginGoogle(){
@@ -838,6 +896,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function nowMin(){const n=new Date();return n.getHours()*60+n.getMinutes();}
 function slotRange(n){const[a,b]=SLOTS[n];const f=t=>{const[x,y]=t.split(":");return +x*60+ +y;};return[f(a),f(b)];}
 function fmtNice(t){return new Date(t).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});}
+function fmtDateClock(t){const d=new Date(t);return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+", "+fmtClock(d);}
 function weekKey(t){const x=new Date(t);const d=(x.getDay()+6)%7;x.setDate(x.getDate()-d);x.setHours(0,0,0,0);return x.getTime();}
 function myExams(dateTs){
   // Exams are date-keyed, so an exam shows on its own date regardless of which
@@ -907,7 +966,7 @@ function clsRow(e,dateTs,opts={}){
   if(held&&!opts.noMark)cl.push("past");
   if(missed)cl.push("missed");
   return `<div class="${cl.join(" ")}" style="--cc:${courseColor(e.code)}" ${held&&!opts.noMark?`data-att="${attKey(e)}"`:""}>
-    <div class="time">${a.replace(/^0/,"")}<small>– ${b}</small></div>
+    <div class="time">${a?fmtShort(a):""}<small>${b?"– "+fmt12(b):""}</small></div>
     <div class="body"><div class="name">${courseName(e.code)}${e.tag?`<span class="tag">${e.tag}</span>`:""}</div>
     <div class="meta">${e.code}${e.session?` · S${e.session}`:""} · ${venueOf(e)}${e.faculty&&FACULTY_INITIALS[e.faculty]?" · "+FACULTY_INITIALS[e.faculty]:""}</div></div>
   </div>`;
@@ -918,7 +977,7 @@ function dayBlock(rec,opts={}){
     const hol=rec.special.kind==="HOL";
     return `<div class="day${isToday?" istoday":""}">
       <div class="dhead"><span class="dname">${fmtNice(rec.date)}${isToday?'<span class="tdy">TODAY</span>':""}</span></div>
-      <div class="sp${hol?" hol":""}"><span class="splbl">${rec.special.kind==="EXAM"?"EXAM":hol?"HOLIDAY":"NOTE"}</span>${rec.special.text}</div>
+      <div class="sp${hol?" hol":rec.special.kind==="EXAM"?" exam":""}"><span class="splbl">${rec.special.kind==="EXAM"?"EXAM":hol?"HOLIDAY":"NOTE"}</span>${esc(rec.special.text)}</div>
       ${(()=>{const ex=myExams(rec.date);
         if(ex.length)return ex.map(examRow).join("");
         return rec.special.kind==="EXAM"?`<div class="nilday">${noExamText(rec.date)}</div>`:"";})()}</div>`;
@@ -928,7 +987,7 @@ function dayBlock(rec,opts={}){
     <div class="dhead"><span class="dname">${fmtNice(rec.date)}${isToday?'<span class="tdy">TODAY</span>':""}</span>
     <span class="dcount">${mine.length} ${mine.length===1?"class":"classes"}</span></div>
     ${mine.length?mine.map(e=>clsRow(e,rec.date,opts)).join(""):`<div class="nilday">No classes for you</div>`}
-    ${rec.note?`<div class="note-line">▸ ${rec.note}</div>`:""}</div>`;
+    ${rec.note?`<div class="note-line">▸ ${esc(rec.note)}</div>`:""}</div>`;
 }
 
 /* ================= TAB: TODAY ================= */
@@ -946,7 +1005,7 @@ function upNextHTML(){
       return `<div class="hero">
         <div class="h-count">${live?"NOW":"IN "+hhmm}</div>
         <div class="h-what">${courseName(e.code)}${e.session?` · S${e.session}`:""}</div>
-        <div class="h-meta">${live?"Ends "+SLOTS[e.slot][1]:"Starts "+SLOTS[e.slot][0].replace(/^0/,"")} · ${venueOf(e)} · ${courseFac(e.code)}</div>
+        <div class="h-meta">${live?"Ends "+fmt12(SLOTS[e.slot][1]):"Starts "+fmt12(SLOTS[e.slot][0])} · ${venueOf(e)} · ${courseFac(e.code)}</div>
       </div>`;
     }
   }
@@ -959,8 +1018,8 @@ function upNextHTML(){
         <div class="h-what">${courseName(nxt.course)}</div>
         <div class="h-meta">${nxt.phase==="End-Term"?"Venue TBA":EXAM_VENUE} \u00b7 ${nxt.faculty}${ex.length>1?` \u00b7 +${ex.length-1} more today`:""}</div></div>`;
     }
-    return `<div class="hero calm"><div class="h-count" style="color:${hol?"var(--green)":"var(--red)"}">${hol?"HOLIDAY":rec.special.kind==="EXAM"?"EXAM DAY":"NOTE"}</div>
-      <div class="h-what">${rec.special.text}</div>
+    return `<div class="hero calm"><div class="h-count" style="color:${hol?"var(--green)":rec.special.kind==="EXAM"?"var(--red)":"var(--ink)"}">${hol?"HOLIDAY":rec.special.kind==="EXAM"?"EXAM DAY":"NOTE"}</div>
+      <div class="h-what">${esc(rec.special.text)}</div>
       ${rec.special.kind==="EXAM"?`<div class="h-meta">${noExamText(ts)}</div>`:""}</div>`;
   }
   // before the term begins, say so instead of showing a bare empty day
@@ -969,7 +1028,7 @@ function upNextHTML(){
     const days=Math.round((firstDay.date-ts)/86400000);
     return `<div class="hero calm"><div class="h-count">${days} DAY${days===1?"":"S"} TO GO</div>
       <div class="h-what">${TERM.name} begins ${fmtNice(firstDay.date)}</div>
-      <div class="h-meta">First class ${SLOTS[myEntries(firstDay)[0].slot][0].replace(/^0/,"")} \u00b7 ${courseName(myEntries(firstDay)[0].code)}</div></div>`;
+      <div class="h-meta">First class ${fmt12(SLOTS[myEntries(firstDay)[0].slot][0])} \u00b7 ${courseName(myEntries(firstDay)[0].code)}</div></div>`;
   }
   // nothing (left) today -> find next class day
   const next=data.days.find(d=>d.date>ts&&!d.special&&myEntries(d).length);
@@ -977,7 +1036,7 @@ function upNextHTML(){
     const n=myEntries(next);
     const dayName=next.date-ts===86400000?"Tomorrow":fmtNice(next.date);
     return `<div class="hero calm"><div class="h-count">${mine.length?"DONE FOR TODAY":"NO CLASSES TODAY"}</div>
-      <div class="h-what">${dayName}: ${n.length} ${n.length===1?"class":"classes"}, first at ${SLOTS[n[0].slot][0].replace(/^0/,"")}</div></div>`;
+      <div class="h-what">${dayName}: ${n.length} ${n.length===1?"class":"classes"}, first at ${fmt12(SLOTS[n[0].slot][0])}</div></div>`;
   }
   return `<div class="hero calm"><div class="h-count">TERM OVER</div><div class="h-what">No upcoming classes in the sheet.</div></div>`;
 }
@@ -988,8 +1047,8 @@ function keyChipsHTML(){
   return `<div class="keychips">`+ups.map(d=>{
     const days=Math.round((d.date-ts)/86400000);
     return `<div class="kchip ${d.special.kind==="EXAM"?"exam":""}">
-      <div class="kd">${days===0?"TODAY":days+" days"}</div>
-      <div class="kl">${d.special.text.length>26?d.special.text.slice(0,24)+"…":d.special.text} · ${fmtNice(d.date)}</div></div>`;
+      <div class="kd">${days===0?"TODAY":days+(days===1?" day":" days")}</div>
+      <div class="kl">${esc(d.special.text.length>26?d.special.text.slice(0,24)+"…":d.special.text)} · ${fmtNice(d.date)}</div></div>`;
   }).join("")+`</div>`;
 }
 function diffHTML(){
@@ -1009,7 +1068,7 @@ function renderToday(){
   const reviewPanel=pend&&isApprover?reviewHTML():"";
   $("tab-today").innerHTML=
     `<div class="upnext"><span class="lbl">Up next</span>${upNextHTML()}</div>`
-    +ovHTML+pendNote+reviewPanel+diffHTML()+pushCardHTML()+keyChipsHTML()
+    +ovHTML+pendNote+reviewPanel+diffHTML()+promptCardHTML()+keyChipsHTML()
     +(later.length?`<div class="slab">Later today</div>`+later.map(e=>clsRow(e,ts)).join(""):"")
     +(done.length?`<div class="slab">Earlier · tap if you missed one</div>`+done.map(e=>clsRow(e,ts)).join(""):"");
   const d=$("diffDismiss");
@@ -1018,14 +1077,16 @@ function renderToday(){
   const pcOn=$("pushCardOn"),pcNo=$("pushCardNo");
   if(pcOn)pcOn.addEventListener("click",enablePush);
   if(pcNo)pcNo.addEventListener("click",()=>{sSet("tt-push-dismissed",1);toast("You can turn these on later in the Me tab");renderTab();});
+  const inNo=$("installNo");
+  if(inNo)inNo.addEventListener("click",()=>{sSet("tt-install-dismissed",1);toast("You can install it later from the Me tab");renderTab();});
   const ap=$("rApprove"); if(ap)ap.addEventListener("click",approveStaging);
   const rj=$("rReject"); if(rj)rj.addEventListener("click",()=>{toast("Left unpublished — fix the sheet, it re-checks next sync");});
 }
 function ovCard(o){
   const icon=o.kind==="cancel"?"\u2715":o.kind==="move"?"\u27f3":o.kind==="add"?"+":"!";
   return `<div class="ovcard"><div class="ovi">${icon}</div>
-    <div class="ovb"><div class="ovt">${o.course?o.course+" \u00b7 ":""}${o.text}</div>
-      <div class="ovm">Manual update${o.section?" \u00b7 Sec "+o.section:" \u00b7 both sections"} \u00b7 not yet in official sheet</div></div>
+    <div class="ovb"><div class="ovt">${o.course?esc(o.course)+" \u00b7 ":""}${esc(o.text)}</div>
+      <div class="ovm">Manual update${o.section?" \u00b7 Sec "+esc(o.section):" \u00b7 both sections"} \u00b7 not yet in official sheet</div></div>
     ${isApprover?`<button class="ovx" data-ovdel="${o.id}">remove</button>`:""}</div>`;
 }
 function reviewHTML(){
@@ -1072,7 +1133,7 @@ function renderTerm(){
     (shown.length?shown.map(d=>{const ex=myExams(d.date);
       const detail=ex.length?ex.map(e=>`${courseName(e.course)} ${fmt12(e.start)}`).join(" \u00b7 "):"";
       return `<div class="kdrow ${d.special.kind==="EXAM"?"exam":d.special.kind==="HOL"?"hol":""}">
-      <span class="kdd">${fmtNice(d.date)}</span><span class="kdt">${d.special.text}${detail?`<br><span style="font-weight:600;font-size:.76rem;color:var(--mut)">${detail} \u00b7 ${EXAM_VENUE}</span>`:""}</span></div>`;}).join("")
+      <span class="kdd">${fmtNice(d.date)}</span><span class="kdt">${esc(d.special.text)}${detail?`<br><span style="font-weight:600;font-size:.76rem;color:var(--mut)">${detail} \u00b7 ${EXAM_VENUE}</span>`:""}</span></div>`;}).join("")
     :`<div class="nilday">No key dates left.</div>`)
     +(hiddenCount>0?`<button class="kdmore" id="kdMore">+ ${hiddenCount} more key date${hiddenCount>1?"s":""}</button>`:"")
     +`</div>`;
@@ -1125,7 +1186,7 @@ function renderMe(){
       <div class="mv">${TERM.name} · Section ${prefs.section} · ${VENUE[prefs.section]} · ${prefs.courses.length} courses</div>
       <div class="mebtns"><button class="mebtn alt" id="meEdit">Change section / electives</button></div></div>
     <div class="mecard"><div class="mt">Account</div>
-      <div class="mv">${user?(roster?roster.name+" · "+roster.roll+" · ":"")+user.email:"Not signed in — data lives on this device only"}</div>
+      <div class="mv">${user?esc((roster?roster.name+" · "+roster.roll+" · ":"")+user.email):"Not signed in — data lives on this device only"}</div>
       <div class="mebtns">${user?`<button class="mebtn alt" id="meLogout">Sign out</button>`:`<button class="mebtn" id="meLogin">Sign in with college Google</button>`}</div></div>
     <div class="mecard"><div class="mt">Calendar</div>
       <div class="mv">Export your classes, exams and holidays</div>
@@ -1149,16 +1210,17 @@ function renderMe(){
         return `<div class="ovrow${stale?" stale":""}">
           <div class="ovrd">${new Date(o.for_date+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}${stale?"<small>past</small>":""}</div>
           <div class="ovrb"><div class="ovrt">${esc(o.text)}</div>
-            <div class="ovrm">${o.kind||"note"}${o.course?" · "+esc(o.course):" · all courses"}${o.section?" · Sec "+esc(o.section):" · both sections"}${o.created_by?" · "+esc(o.created_by):""}</div></div>
+            <div class="ovrm">${esc(o.kind||"note")}${o.course?" · "+esc(o.course):" · all courses"}${o.section?" · Sec "+esc(o.section):" · both sections"}${o.created_by?" · "+esc(o.created_by):""}</div></div>
           <button class="ovx" data-ovdel="${o.id}">Remove</button></div>`;}).join("")}</div>`
       :`<div class="mv">No active overrides. Anything you publish above appears here so it can be removed later.</div>`}</div>`:""}
+    ${installCardHTML(true)}
     ${(()=>{const st=pushState();
       const copy={
         on:          ["Notifications are on","You'll get a notification on this device when:"],
         off:         ["Get told when your schedule changes","You'll get a notification on this device, even with the app closed, when:"],
         signin:      ["Sign in to turn on notifications","Notifications are matched to your courses and section, so the app needs to know who you are."],
         blocked:     ["Notifications are blocked","Your browser is refusing them for this site. Re-allow notifications in site settings, then come back."],
-        "ios-needs-install":["Install the app to get notifications","On iPhone, notifications only work once the app is on your home screen — Share → Add to Home Screen, then open it from there. Needs iOS 16.4 or later."],
+        "ios-needs-install":["Install the app to get notifications","On iPhone, notifications only work in the installed app. Follow the steps above, then turn them on there. Needs iOS 16.4 or later."],
         unsupported: ["Notifications aren't supported here","This browser can't receive them. The in-app banner still shows changes when you open the app."]
       }[st];
       return `<div class="mecard"><div class="mt">${copy[0]}</div>
@@ -1171,7 +1233,7 @@ function renderMe(){
       <div class="mv">This app mirrors the official class schedule. Open it anytime to cross-check.</div>
       <div class="mebtns"><a class="mebtn alt" href="${SHEET_VIEW_URL}" target="_blank" rel="noopener">↗ Open official sheet</a></div></div>
     <div class="mecard"><div class="mt">Data</div>
-      <div class="mv">${fetchedAt?"Synced "+new Date(fetchedAt).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—"} · auto-updates from the college sheet · BUILD v8.5</div></div><div class="mecard" style="opacity:.85"><div class="mt">About</div><div class="mv" style="font-weight:600;color:var(--mut)">A student-built tool for the MBA-HRM 2025–27 batch. <strong>Not an official XIM University application.</strong> The schedule mirrors the official sheet; if anything conflicts, the official sheet and your faculty are the final word.</div></div>`;
+      <div class="mv">${fetchedAt?"Synced "+fmtDateClock(fetchedAt):"—"} · auto-updates from the college sheet · BUILD v8.6</div></div><div class="mecard" style="opacity:.85"><div class="mt">About</div><div class="mv" style="font-weight:600;color:var(--mut)">A student-built tool for the MBA-HRM 2025–27 batch. <strong>Not an official XIM University application.</strong> The schedule mirrors the official sheet; if anything conflicts, the official sheet and your faculty are the final word.</div></div>`;
   const oab=$("ovAddBtn"); if(oab)oab.addEventListener("click",submitOverride);
   const pOn=$("pushOn"),pOff=$("pushOff");
   if(pOn)pOn.addEventListener("click",enablePush);
@@ -1198,13 +1260,16 @@ function renderMain(){show("mainView");renderTab();}
 
 /* attendance marking via event delegation */
 $("mainView").addEventListener("click",ev=>{
+  if(ev.target.closest("[data-install]")){installApp();return;}
   const od=ev.target.closest("[data-ovdel]");
   if(od){deactivateOverride(od.dataset.ovdel);return;}
   const el=ev.target.closest("[data-att]");
   if(!el)return;
   const k=el.dataset.att;
   if(attendance[k])delete attendance[k];else attendance[k]=1;
-  sSet("tt-att-t"+TERM.id,attendance);saveCloud(true);
+  sSet("tt-att-t"+TERM.id,attendance);
+  if(user)sSet("tt-att-unsaved-t"+TERM.id,user.id);
+  saveCloud(true);
   renderTab();
 });
 
@@ -1214,7 +1279,7 @@ function renderSetup(){
   draft.section=prefs?.section||roster?.section||null;
   const fromRoster=roster&&!prefs;
   draft.courses=new Set(prefs?.courses||(roster?roster.courses:data.courses.filter(c=>c.type==="Core").map(c=>c.code)));
-  $("setupBanner").innerHTML=roster?`<div class="roster"><b>Found you: ${roster.name} · ${roster.roll}</b>
+  $("setupBanner").innerHTML=roster?`<div class="roster"><b>Found you: ${esc(roster.name)} · ${roster.roll}</b>
     <span>Section ${roster.section||"?"} ${roster.courses.length?`and your ${roster.courses.length} courses are loaded from the official enrollment list. Edit below if anything looks wrong.`:`is loaded from the official enrollment list. ${TERM.name} electives aren't loaded yet, so pick yours below.`}</span></div>`:"";
   $("setupHint").classList.toggle("hide",!!roster);
   document.querySelectorAll(".seg").forEach(b=>b.classList.toggle("on",b.dataset.sec===draft.section));
@@ -1222,7 +1287,7 @@ function renderSetup(){
     const on=draft.courses.has(c.code);
     return `<button class="crs ${on?"on":""}" style="--cc:${courseColor(c.code)}" data-code="${c.code}" ${c.type==="Core"?'data-core="1"':""}>
       <span class="box">${on?"✓":""}</span>
-      <span><span class="cn">${c.name}</span><br><span class="cf">${c.code}${c.faculty?" · "+c.faculty:""}</span></span>
+      <span><span class="cn">${esc(c.name)}</span><br><span class="cf">${c.code}${c.faculty?" · "+esc(c.faculty):""}</span></span>
       ${c.type==="Core"?'<span class="badge">CORE</span>':""}</button>`;
   }).join("");
   $("courseList").querySelectorAll(".crs").forEach(b=>b.addEventListener("click",()=>{
@@ -1306,7 +1371,7 @@ function snapEntries(d){
   }
   return m;
 }
-function fmtSlotTime(s){return SLOTS[s]?SLOTS[s][0].replace(/^0/,""):"?";}
+function fmtSlotTime(s){return SLOTS[s]?fmtShort(SLOTS[s][0]):"?";}
 function computeDiff(oldSnap,fresh,includeAll){
   const ns=snapEntries(fresh),items=[];
   // approver review must cover ALL courses/sections, not just the viewer's own
@@ -1360,6 +1425,7 @@ async function syncNow(silent){
     lastCsvHash=h;data=fresh;fetchedAt=Date.now();
     sSet("tt-cache-t"+TERM.id,{fetchedAt,csvHash:h,data});
     sSet("tt-snap-t"+TERM.id,snapEntries(fresh));
+    if(attUnsaved())saveCloud(true);
     await loadStaging();
     await loadOverrides();
     await loadAllOverrides();
@@ -1368,7 +1434,7 @@ async function syncNow(silent){
       stagingDiff=computeDiff(snapEntries(data),sd,isApprover);
     }
     const pendingLbl = (stagingDiff&&stagingDiff.length)?" · update pending":"";
-    setSync("","Synced "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+" · live"+pendingLbl);
+    setSync("","Synced "+fmtClock(new Date())+" · live"+pendingLbl);
     if(prefs&&!$("mainView").classList.contains("hide"))renderTab();
     if(!$("setupView").classList.contains("hide"))renderSetup();
     return true;
@@ -1411,7 +1477,7 @@ async function boot(){
     applySpans(data);
     if(!sGet("tt-snap-t"+TERM.id))sSet("tt-snap-t"+TERM.id,snapEntries(data));
     loadOverrides().then(loadAllOverrides).then(()=>{if(!$("mainView").classList.contains("hide"))renderTab();});
-    setSync("stale","Last synced "+new Date(fetchedAt).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}));
+    setSync("stale","Last synced "+fmtDateClock(fetchedAt));
     prefs?renderMain():(user?renderSetup():show("loginView"));
     syncNow(true);
   }else{
