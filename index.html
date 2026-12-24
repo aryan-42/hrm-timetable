@@ -153,6 +153,13 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
 .mebtn{background:var(--ink);color:#fff;border:none;padding:.6rem .9rem;font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
 .mebtn.alt{background:var(--panel);color:var(--ink);border:1.5px solid var(--ink)}
 
+/* what notifications cover */
+.pinfo{list-style:none;margin:.55rem 0 0;font-size:.8rem;font-weight:600}
+.pinfo li{padding:.12rem 0}
+.pinfo li.no{color:var(--mut)}
+.pex{margin-top:.5rem;padding:.45rem .6rem;background:var(--paper);border-left:3px solid var(--ink);font-size:.76rem;font-weight:700}
+.pex small{display:block;font-weight:600;color:var(--mut)}
+
 /* key-dates collapse */
 .kdtoggle{background:none;border:none;font-family:'Hanken Grotesk',sans-serif;font-size:.66rem;font-weight:800;
   letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-decoration:underline;padding:0}
@@ -249,7 +256,7 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
   <header>
     <div>
       <h1 id="termTitle">Term <em>IV</em></h1>
-      <div class="sub">Timetable · MBA-HRM 2025–27 · XIM · BUILD v8.4</div>
+      <div class="sub">Timetable · MBA-HRM 2025–27 · XIM · BUILD v8.5</div>
     </div>
     <div class="hbtns">
       <button class="icon-btn" id="refreshBtn" title="Re-sync now">
@@ -328,6 +335,11 @@ const TERMS = [
     from:"2026-09-08", to:"2026-12-23",
     sheet:"1AepdHDxX9lCATxaQwrv9_Hv7v6nKYSzq",
     venue:{A:"CR-330", B:"CR-331", "A&B":"CR-330 & 331"} },
+  { id:6, name:"Term VI", row:6,
+    from:"2027-01-04", to:"2027-03-31",
+    sheet:"1wAbPuEjaYwuv_MsPW6e0Xf4tZn2qAp_6",
+    // whole = room for courses not split into sections (per the sheet's Venue column)
+    venue:{A:"CR-330", B:"CR-331", "A&B":"CR-330 & 331", whole:"CR-330"} },
 ];
 function pickTerm(){
   const t=new Date(); t.setHours(0,0,0,0);
@@ -354,7 +366,14 @@ const COURSE_INFO = {
       MDI:{name:"Managing Diversity and Inclusion",faculty:"Prof. Sanjay Bhattacharya"},
       ECEH:{name:"Employee Counseling & Employee Happiness",faculty:"Prof. Kalpana Sahoo"},
       DTHR:{name:"Design Thinking in HR",faculty:"Prof. Subhra Pattnaik, Prof. Arup Roy Chowdhury & Prof. Sanjay Bhattacharya"},
-      CIB:{name:"Corporate Image Building",faculty:"Prof. Sumitra Mishra"} }
+      CIB:{name:"Corporate Image Building",faculty:"Prof. Sumitra Mishra"} },
+  6:{ SFMA:{name:"Sales Force Management",faculty:"Prof. Tinu Jain & Prof. Pingali Venugopal"},
+      NALE:{name:"New Age Leadership",faculty:"Prof. Kalpana Sahoo"},
+      WCPR:{name:"Workplace Counselling Practice",faculty:"Prof. Vidya Pujari"},
+      NLE:{name:"Neuroscience of Leadership",faculty:"Prof. Manas Kumar Mandal"},
+      DPGD:{name:"Dynamics of Personal Growth & Development",faculty:"Prof. Suchitra Pal"},
+      CBNP:{name:"Collective Bargaining & Negotiation Process",faculty:"Prof. Narayan Chandra Sarangi"},
+      BLO:{name:"Building Learning Organisation",faculty:"Prof. R. G. Priyaadarshini & Prof. L. K. Jena"} }
 };
 const Q = new URLSearchParams(location.search);
 const SRC = Q.get("src") || DEFAULT_SRC;
@@ -472,6 +491,28 @@ function scanSplitCourses(text){
   return new Set(Object.keys(A).filter(c=>B[c]));
 }
 const TAG_RE=/^(S|A|S&A|A&S)$/;
+// Courses where each professor numbers sessions from 1 (BLO_LKJ1 and BLO_RGP1 are
+// different classes), so the session number alone doesn't identify a class.
+const PER_FACULTY_SESSIONS=new Set(["BLO"]);
+const sessionId=e=>PER_FACULTY_SESSIONS.has(e.code)&&e.faculty?`${e.session} (${e.faculty})`:String(e.session);
+// Which slot each grid column holds, read from the sheet's own header row. Terms
+// differ: Term VI has no 8:00 column, so fixed positions would shift every class
+// one slot early. Falls back to the Term IV/V layout if no header is recognised.
+const DEFAULT_COLS=[[2,1],[3,2],[4,3],[5,4],[6,5],[7,6],[8,7]];
+function slotColumns(rows){
+  for(const r of rows){
+    if(!/^date$/i.test((r[0]||"").trim())) continue;
+    const map=[];
+    for(let ci=2;ci<r.length;ci++){
+      const m=(r[ci]||"").match(/(\d{1,2}):(\d{2})\s*([AP])M/i); if(!m) continue;
+      const h=+m[1]%12+(/p/i.test(m[3])?12:0);
+      const slot=Object.keys(SLOTS).find(s=>SLOTS[s][0]===String(h).padStart(2,"0")+":"+m[2]);
+      if(slot) map.push([ci,+slot]);
+    }
+    if(map.length) return map;
+  }
+  return DEFAULT_COLS;
+}
 function parseCell(cell){
   const entries=[];
   for(const raw of (cell||"").split(/[\s\n\/]+/)){
@@ -494,6 +535,7 @@ function parseCell(cell){
 function parseSchedule(csvText){
   SPLIT_COURSES=scanSplitCourses(csvText);   // must run before any token parsing
   const rows=parseCSV(csvText);
+  const cols=slotColumns(rows);
   const courses=[],days=[];
   for(const r of rows){
     for(let ci=0;ci<Math.min(r.length,4);ci++){
@@ -511,8 +553,7 @@ function parseSchedule(csvText){
       const k=/holiday/i.test(first)?"HOL":/exam/i.test(first)?"EXAM":"NOTE";
       rec.special={kind:k,text:first.replace(/\\/g,"").replace(/\s+/g," ")};
     }else{
-      const map=[[2,1],[3,2],[4,3],[5,4],[6,5],[7,6],[8,7]];
-      for(const[ci,slot]of map){
+      for(const[ci,slot]of cols){
         const cell=(r[ci]||"").trim();
         if(!cell||/^reserve$/i.test(cell)) continue;
         const es=parseCell(cell);
@@ -607,7 +648,8 @@ async function loadRoster(){
     const base=await sb.from("enrollment").select("roll,name,section").eq("roll",roll).maybeSingle();
     if(base.data){
       d={...base.data, courses:(rt.data&&rt.data.courses)|| null};
-      if(!d.courses){ // fall back to the Term IV list only when this term has no row yet
+      d.courses=d.courses||[];
+      if(!d.courses.length&&TERM.id===4){ // the legacy list only ever held Term IV courses
         const legacy=await sb.from("enrollment").select("courses").eq("roll",roll).maybeSingle();
         d.courses=(legacy.data&&legacy.data.courses)||[];
       }
@@ -745,6 +787,33 @@ async function disablePush(){
   pushReady=false; toast("Notifications off"); renderTab();
 }
 
+// Says exactly what notify-changes sends, so keep the two in step.
+function pushInfoHTML(){
+  const c=esc(prefs.courses[0]||"");
+  const listed=roster&&roster.courses.length;
+  return `<ul class="pinfo">
+      <li>\u2713 Your class is moved to another day or time</li>
+      <li>\u2713 Your class is cancelled</li>
+      <li>\u2713 A new class is added for you</li>
+      <li class="no">\u2715 Not sent: room changes, exam papers, or manual updates shown in the app</li>
+    </ul>
+    <div class="pex"><small>Example</small>${c} S4: Wed 13 Jan 2:30 \u2192 Thu 14 Jan 11:30</div>
+    <div class="exmeta" style="margin-top:.5rem">${listed?"Only for your officially enrolled courses and section."
+      :`These start once the official ${TERM.name} course list is loaded for you.`} Usually arrives within 15 minutes of a sheet change.</div>`;
+}
+// Today-tab prompt for signed-in students who haven't enabled or dismissed it.
+function pushCardHTML(){
+  const st=pushState();
+  if(!user||sGet("tt-push-dismissed")||(st!=="off"&&st!=="ios-needs-install"))return"";
+  const ios=st==="ios-needs-install";
+  return `<div class="mecard" id="pushCard" style="margin-top:1rem;border:2px solid var(--ink)">
+    <div class="mt">Get notified when your classes change</div>
+    ${pushInfoHTML()}
+    ${ios?`<div class="mv" style="margin-top:.6rem">On iPhone, first add this app to your home screen: Share \u2192 Add to Home Screen, then open it from there. Needs iOS 16.4 or later.</div>`:""}
+    <div class="mebtns">${ios?"":`<button class="mebtn" id="pushCardOn">Turn on notifications</button>`}
+      <button class="mebtn alt" id="pushCardNo">${ios?"Got it":"Not now"}</button></div></div>`;
+}
+
 async function loginGoogle(){
   if(!sb){toast("Sign-in isn't configured yet");return;}
   const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
@@ -782,6 +851,14 @@ function myExams(dateTs){
       (t4 && t4.courses && t4.courses.includes(e.course))))
               .sort((a,b)=>a.start.localeCompare(b.start));
 }
+// EXAMS is filled in by hand from the Controller's notice. Until that is done, an
+// exam day in the sheet must not be reported as "no exam for you".
+function noExamText(dateTs){
+  const d=new Date(dateTs), iso=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const inKnownBlock=SPANS.some(s=>s.kind==="EXAM"&&s.from<=iso&&iso<=s.to);
+  return inKnownBlock||EXAMS.some(e=>e.date===iso)?"No exam for you on this day"
+    :"Papers aren't listed in the app yet \u2014 check the official exam notice";
+}
 function examRow(e){
   const p=e.start.split(":"),h=+p[0];
   return `<div class="exrow"><div class="extime">${(h%12||12)+":"+p[1]}<small>${h>=12?"PM":"AM"}</small></div>
@@ -811,7 +888,8 @@ function isHeld(dateTs,slot){ // class already over?
   if(dateTs>ts)return false;
   return nowMin()>slotRange(slot)[1];
 }
-const attKey=e=>e.code+"_"+e.session;
+const attKey=e=>e.code+"_"+sessionId(e);
+const venueOf=e=>VENUE[e.section]||VENUE.whole||VENUE[prefs.section]||"";
 
 /* ================= UI BASICS ================= */
 function show(id){ ["loadingView","errorView","setupView","mainView","loginView"].forEach(v=>$(v).classList.toggle("hide",v!==id));
@@ -831,7 +909,7 @@ function clsRow(e,dateTs,opts={}){
   return `<div class="${cl.join(" ")}" style="--cc:${courseColor(e.code)}" ${held&&!opts.noMark?`data-att="${attKey(e)}"`:""}>
     <div class="time">${a.replace(/^0/,"")}<small>– ${b}</small></div>
     <div class="body"><div class="name">${courseName(e.code)}${e.tag?`<span class="tag">${e.tag}</span>`:""}</div>
-    <div class="meta">${e.code}${e.session?` · S${e.session}`:""} · ${VENUE[e.section||prefs.section]||""}${e.faculty&&FACULTY_INITIALS[e.faculty]?" · "+FACULTY_INITIALS[e.faculty]:""}</div></div>
+    <div class="meta">${e.code}${e.session?` · S${e.session}`:""} · ${venueOf(e)}${e.faculty&&FACULTY_INITIALS[e.faculty]?" · "+FACULTY_INITIALS[e.faculty]:""}</div></div>
   </div>`;
 }
 function dayBlock(rec,opts={}){
@@ -843,7 +921,7 @@ function dayBlock(rec,opts={}){
       <div class="sp${hol?" hol":""}"><span class="splbl">${rec.special.kind==="EXAM"?"EXAM":hol?"HOLIDAY":"NOTE"}</span>${rec.special.text}</div>
       ${(()=>{const ex=myExams(rec.date);
         if(ex.length)return ex.map(examRow).join("");
-        return rec.special.kind==="EXAM"?`<div class="nilday">No exam for you on this day</div>`:"";})()}</div>`;
+        return rec.special.kind==="EXAM"?`<div class="nilday">${noExamText(rec.date)}</div>`:"";})()}</div>`;
   }
   const mine=myEntries(rec);
   return `<div class="day${isToday?" istoday":""}">
@@ -868,7 +946,7 @@ function upNextHTML(){
       return `<div class="hero">
         <div class="h-count">${live?"NOW":"IN "+hhmm}</div>
         <div class="h-what">${courseName(e.code)}${e.session?` · S${e.session}`:""}</div>
-        <div class="h-meta">${live?"Ends "+SLOTS[e.slot][1]:"Starts "+SLOTS[e.slot][0].replace(/^0/,"")} · ${VENUE[e.section||prefs.section]} · ${courseFac(e.code)}</div>
+        <div class="h-meta">${live?"Ends "+SLOTS[e.slot][1]:"Starts "+SLOTS[e.slot][0].replace(/^0/,"")} · ${venueOf(e)} · ${courseFac(e.code)}</div>
       </div>`;
     }
   }
@@ -883,7 +961,7 @@ function upNextHTML(){
     }
     return `<div class="hero calm"><div class="h-count" style="color:${hol?"var(--green)":"var(--red)"}">${hol?"HOLIDAY":rec.special.kind==="EXAM"?"EXAM DAY":"NOTE"}</div>
       <div class="h-what">${rec.special.text}</div>
-      ${rec.special.kind==="EXAM"?`<div class="h-meta">No exam for you today</div>`:""}</div>`;
+      ${rec.special.kind==="EXAM"?`<div class="h-meta">${noExamText(ts)}</div>`:""}</div>`;
   }
   // before the term begins, say so instead of showing a bare empty day
   const firstDay=data.days.find(d=>!d.special&&myEntries(d).length);
@@ -931,12 +1009,15 @@ function renderToday(){
   const reviewPanel=pend&&isApprover?reviewHTML():"";
   $("tab-today").innerHTML=
     `<div class="upnext"><span class="lbl">Up next</span>${upNextHTML()}</div>`
-    +ovHTML+pendNote+reviewPanel+diffHTML()+keyChipsHTML()
+    +ovHTML+pendNote+reviewPanel+diffHTML()+pushCardHTML()+keyChipsHTML()
     +(later.length?`<div class="slab">Later today</div>`+later.map(e=>clsRow(e,ts)).join(""):"")
     +(done.length?`<div class="slab">Earlier · tap if you missed one</div>`+done.map(e=>clsRow(e,ts)).join(""):"");
   const d=$("diffDismiss");
   if(d)d.addEventListener("click",()=>{pendingDiff=null;sSet("tt-diff",null);renderTab();});
   document.querySelectorAll("[data-ovdel]").forEach(b=>b.addEventListener("click",()=>deactivateOverride(b.dataset.ovdel)));
+  const pcOn=$("pushCardOn"),pcNo=$("pushCardNo");
+  if(pcOn)pcOn.addEventListener("click",enablePush);
+  if(pcNo)pcNo.addEventListener("click",()=>{sSet("tt-push-dismissed",1);toast("You can turn these on later in the Me tab");renderTab();});
   const ap=$("rApprove"); if(ap)ap.addEventListener("click",approveStaging);
   const rj=$("rReject"); if(rj)rj.addEventListener("click",()=>{toast("Left unpublished — fix the sheet, it re-checks next sync");});
 }
@@ -1073,8 +1154,8 @@ function renderMe(){
       :`<div class="mv">No active overrides. Anything you publish above appears here so it can be removed later.</div>`}</div>`:""}
     ${(()=>{const st=pushState();
       const copy={
-        on:          ["Notifications are on","You'll get a push when one of <em>your</em> subjects moves, is cancelled or is added. Changes to other courses stay silent."],
-        off:         ["Get told when your schedule changes","A push the moment the sheet changes one of your own classes — no need to keep the app open."],
+        on:          ["Notifications are on","You'll get a notification on this device when:"],
+        off:         ["Get told when your schedule changes","You'll get a notification on this device, even with the app closed, when:"],
         signin:      ["Sign in to turn on notifications","Notifications are matched to your courses and section, so the app needs to know who you are."],
         blocked:     ["Notifications are blocked","Your browser is refusing them for this site. Re-allow notifications in site settings, then come back."],
         "ios-needs-install":["Install the app to get notifications","On iPhone, notifications only work once the app is on your home screen — Share → Add to Home Screen, then open it from there. Needs iOS 16.4 or later."],
@@ -1082,6 +1163,7 @@ function renderMe(){
       }[st];
       return `<div class="mecard"><div class="mt">${copy[0]}</div>
         <div class="mv">${copy[1]}</div>
+        ${st==="on"||st==="off"?pushInfoHTML():""}
         ${st==="on"?`<div class="mebtns"><button class="mebtn alt" id="pushOff">Turn off</button></div>`:""}
         ${st==="off"?`<div class="mebtns"><button class="mebtn" id="pushOn">Turn on notifications</button></div>`:""}
       </div>`;})()}
@@ -1089,7 +1171,7 @@ function renderMe(){
       <div class="mv">This app mirrors the official class schedule. Open it anytime to cross-check.</div>
       <div class="mebtns"><a class="mebtn alt" href="${SHEET_VIEW_URL}" target="_blank" rel="noopener">↗ Open official sheet</a></div></div>
     <div class="mecard"><div class="mt">Data</div>
-      <div class="mv">${fetchedAt?"Synced "+new Date(fetchedAt).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—"} · auto-updates from the college sheet · BUILD v8.4</div></div><div class="mecard" style="opacity:.85"><div class="mt">About</div><div class="mv" style="font-weight:600;color:var(--mut)">A student-built tool for the MBA-HRM 2025–27 batch. <strong>Not an official XIM University application.</strong> The schedule mirrors the official sheet; if anything conflicts, the official sheet and your faculty are the final word.</div></div>`;
+      <div class="mv">${fetchedAt?"Synced "+new Date(fetchedAt).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—"} · auto-updates from the college sheet · BUILD v8.5</div></div><div class="mecard" style="opacity:.85"><div class="mt">About</div><div class="mv" style="font-weight:600;color:var(--mut)">A student-built tool for the MBA-HRM 2025–27 batch. <strong>Not an official XIM University application.</strong> The schedule mirrors the official sheet; if anything conflicts, the official sheet and your faculty are the final word.</div></div>`;
   const oab=$("ovAddBtn"); if(oab)oab.addEventListener("click",submitOverride);
   const pOn=$("pushOn"),pOff=$("pushOff");
   if(pOn)pOn.addEventListener("click",enablePush);
@@ -1133,7 +1215,7 @@ function renderSetup(){
   const fromRoster=roster&&!prefs;
   draft.courses=new Set(prefs?.courses||(roster?roster.courses:data.courses.filter(c=>c.type==="Core").map(c=>c.code)));
   $("setupBanner").innerHTML=roster?`<div class="roster"><b>Found you: ${roster.name} · ${roster.roll}</b>
-    <span>Section ${roster.section||"?"} and your ${roster.courses.length} courses are loaded from the official enrollment list. Edit below if anything looks wrong.</span></div>`:"";
+    <span>Section ${roster.section||"?"} ${roster.courses.length?`and your ${roster.courses.length} courses are loaded from the official enrollment list. Edit below if anything looks wrong.`:`is loaded from the official enrollment list. ${TERM.name} electives aren't loaded yet, so pick yours below.`}</span></div>`:"";
   $("setupHint").classList.toggle("hide",!!roster);
   document.querySelectorAll(".seg").forEach(b=>b.classList.toggle("on",b.dataset.sec===draft.section));
   $("courseList").innerHTML=data.courses.map(c=>{
@@ -1191,7 +1273,7 @@ function downloadICS(){
       L.push("BEGIN:VEVENT",`UID:${e.code}-${e.session}-${rec.date}-${e.slot}@xim-tt`,
         `DTSTART:${icsDT(rec.date,a)}`,`DTEND:${icsDT(rec.date,b)}`,
         `SUMMARY:${icsEsc(courseName(e.code)+(e.session?" · S"+e.session:""))}`,
-        `LOCATION:${icsEsc((VENUE[e.section||prefs.section]||"")+", IC Building, XIM")}`,
+        `LOCATION:${icsEsc(venueOf(e)+", IC Building, XIM")}`,
         `DESCRIPTION:${icsEsc(e.code+(courseFac(e.code)?" · "+courseFac(e.code):""))}`,"END:VEVENT");
     }
   }
@@ -1220,7 +1302,7 @@ function snapEntries(d){
   const m={};
   for(const rec of d.days){ if(rec.special)continue;
     for(const sl of rec.slots)for(const e of sl.entries)
-      m[e.code+"|"+(e.section||"")+"|"+e.session]={date:rec.date,slot:sl.slot};
+      m[e.code+"|"+(e.section||"")+"|"+sessionId(e)]={date:rec.date,slot:sl.slot};
   }
   return m;
 }
@@ -1318,7 +1400,7 @@ async function boot(){
     const valid=prefs.courses.filter(c=>roster.courses.includes(c));
     if(!valid.length) prefs=null;
   }
-  if(user&&roster&&roster.section&&!prefs){    // zero-tap onboarding
+  if(user&&roster&&roster.section&&roster.courses.length&&!prefs){    // zero-tap onboarding
     prefs={section:roster.section,courses:roster.courses.slice()};
     sSet("tt-prefs-t"+TERM.id,prefs);saveCloud(true);
     setTimeout(()=>toast(`Set up automatically: ${roster.name} · Sec ${roster.section}`),600);
@@ -1351,7 +1433,16 @@ $("retryBtn").addEventListener("click",()=>{show("loadingView");boot();});
 $("googleBtn").addEventListener("click",loginGoogle);
 $("skipBtn").addEventListener("click",()=>{ if(data)renderSetup(); });
 (function(){var a=document.getElementById("officialLink");if(a)a.href=SHEET_VIEW_URL;})();
+// Refresh when a push arrives or the app is reopened, instead of waiting for the poll.
+// Skipped on Me and Setup, where a re-render would wipe a half-filled form.
+function refreshIfSafe(){
+  if(data&&curTab!=="me"&&!$("mainView").classList.contains("hide"))syncNow(true);
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&Date.now()-(fetchedAt||0)>60000)refreshIfSafe();
+});
 if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.type==="schedule-changed")refreshIfSafe();});
   window.addEventListener("load",function(){
     navigator.serviceWorker.register("sw.js").catch(function(){/* offline support is optional */});
   });

@@ -29,7 +29,10 @@ self.addEventListener("push", e => {
   // notification is not treated as a silent update: silent:false keeps the
   // channel's tone, vibrate gives a physical cue even on mute, and renotify
   // re-alerts when a second change replaces the first under the same tag.
-  e.waitUntil(self.registration.showNotification(d.title, {
+  // Tell any open copy of the app to refresh, so it matches the notification.
+  const refreshOpenApps = self.clients.matchAll({ type: "window", includeUncontrolled: true })
+    .then(list => list.forEach(c => c.postMessage({ type: "schedule-changed" })));
+  e.waitUntil(Promise.all([refreshOpenApps, self.registration.showNotification(d.title, {
     body: d.body,
     icon: "./icon-192.png",
     badge: "./icon-192.png",
@@ -40,7 +43,7 @@ self.addEventListener("push", e => {
     requireInteraction: true,   // a moved class shouldn't vanish before it's seen
     timestamp: Date.now(),
     data: { url: d.url || "/" }
-  }));
+  })]));
 });
 
 self.addEventListener("notificationclick", e => {

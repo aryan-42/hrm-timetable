@@ -1,5 +1,22 @@
 # Changelog
 
+## v8.5
+- **Term VI**: 4 Jan to 31 Mar 2027, seven courses. Courses not split into sections
+  show CR-330 for everyone, as in the sheet's Venue column.
+- Class times come from the sheet's header row instead of fixed column positions.
+  The Term VI sheet has no 8:00 column, which would have put every class one slot early.
+- BLO sessions are tracked per professor: `BLO_LKJ1` and `BLO_RGP1` are different
+  classes but shared one attendance record and one change-tracking entry.
+- Signed-in students see a "Turn on notifications" card on the Today tab until they
+  enable or dismiss it. The card and the Me tab list what is and isn't sent.
+- **Near-live notifications:** the Apps Script checks every 5 minutes instead of every
+  4 hours, and waits for 3 quiet minutes so a half-finished edit isn't published.
+  An open app refreshes when a notification arrives, and when it is reopened.
+- **Fixed:** exam days with no papers entered in the app said "No exam for you".
+  They now point to the official exam notice.
+- **Fixed:** a student with no enrolment row for the term was given their Term IV
+  courses. They now choose their electives, with their section already filled in.
+
 ## v8.4
 - **Fixed:** approving a held update published it without notifying anyone.
   `approve_staging` wrote straight to the live table, and the notifier is driven
