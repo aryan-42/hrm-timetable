@@ -1,5 +1,16 @@
 # Changelog
 
+## v8.8
+- Shorter header, tab icons, and larger text and buttons throughout.
+- Today: the room and time left are prominent, and once classes are over the next
+  class day is listed. For courses split between professors it names the right one.
+- Week: a strip of days to jump between. It opens on today, or on the next week with
+  something in it when this one is finished.
+- Term: weeks fold away, so the tab is no longer one very long page.
+- Attendance: an "I missed it" button replaces tapping anywhere on the row, which was
+  easy to do by accident. Bars start empty and mark the 80% line.
+- Clearer sign-in screen, and the setup button stays in view and says what is missing.
+
 ## v8.7
 - New opening screen: the logo's rows fill in on a dark background until the timetable
   is ready. It never delays the app, and clears after 8 seconds if something is stuck.

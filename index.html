@@ -26,17 +26,17 @@ button{font-family:inherit;cursor:pointer}
 h1{font-family:'Anton',sans-serif;font-weight:400}
 
 /* header */
-header{padding:1.5rem 0 .9rem;display:flex;justify-content:space-between;align-items:flex-end;gap:.8rem;flex-wrap:wrap}
-header h1{font-size:2.2rem;line-height:.95;text-transform:uppercase;display:flex;align-items:center;gap:.45rem}
+header{padding:1.1rem 0 .5rem;display:flex;justify-content:space-between;align-items:center;gap:.8rem}
+header h1{font-size:1.9rem;line-height:.95;text-transform:uppercase;display:flex;align-items:center;gap:.45rem}
 header h1 em{font-style:normal;color:var(--red)}
 header h1::before{content:"";width:.62em;height:.62em;background:var(--red);display:inline-block}
 .sub{font-size:.66rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-top:.4rem}
 .hbtns{display:flex;gap:8px;flex-shrink:0}
-.icon-btn{background:var(--ink);border:none;color:#fff;padding:.5rem .75rem;font-size:.74rem;font-weight:700;display:flex;align-items:center;gap:.4rem}
-.icon-btn svg{width:13px;height:13px;stroke:#fff;fill:none}
+.icon-btn{background:var(--ink);border:none;color:#fff;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.icon-btn svg{width:18px;height:18px;stroke:#fff;fill:none}
 .spin svg{animation:rot 1s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
-.sync{display:flex;align-items:center;gap:.5rem;padding:.55rem 0 .8rem;font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);border-bottom:3px solid var(--ink)}
+.sync{display:flex;align-items:center;gap:.5rem;padding:.3rem 0 .6rem;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);border-bottom:3px solid var(--ink)}
 .sync .led{width:8px;height:8px;background:var(--green);flex-shrink:0}
 .sync.stale .led{background:#C99700}
 .sync.err .led{background:var(--red)}
@@ -56,26 +56,34 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
   background:var(--panel);border:2px solid var(--ink);
   box-shadow:4px 4px 0 var(--ink);
 }
-.tab{flex:1;background:none;border:none;color:var(--mut);padding:.75rem 0;font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.tab{flex:1;background:none;border:none;color:var(--mut);padding:.5rem 0 .45rem;font-size:.66rem;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 .tab.on{background:var(--ink);color:#fff}
-.tab.on::before{content:"● ";color:var(--red);font-size:.5rem;vertical-align:2px}
+.tab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.tab.on svg{stroke:#FF6A5C}
 
 /* up next hero */
-.upnext{margin:1.2rem 0 .4rem}
+.upnext{margin:1rem 0 .4rem}
 .upnext .lbl{font-family:'Anton',sans-serif;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
 .hero{background:var(--ink);color:#fff;padding:1.1rem 1.2rem;margin-top:.5rem}
 .hero .h-count{font-family:'Anton',sans-serif;font-size:2.4rem;line-height:1;text-transform:uppercase}
 .hero .h-count em{font-style:normal;color:var(--red);-webkit-text-stroke:0}
 .hero .h-what{font-weight:800;font-size:1.02rem;margin-top:.45rem}
 .hero .h-meta{font-size:.78rem;font-weight:600;color:#bdbdc4;margin-top:2px}
+.hero .h-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem}
+.hero .h-room{text-align:right;font-family:'Anton',sans-serif;font-size:1.35rem;line-height:1;white-space:nowrap}
+.hero .h-room small{display:block;font-family:'Hanken Grotesk',sans-serif;font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#bdbdc4;margin-bottom:.25rem}
+.hero .h-prog{height:6px;background:#3A3A43;margin-top:.9rem}
+.hero .h-prog i{display:block;height:100%;background:var(--red)}
 .hero.calm{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}
 .hero.calm .h-meta{color:var(--mut)}
 
 /* key date chips */
-.keychips{display:flex;gap:8px;overflow-x:auto;margin:.9rem 0 .2rem;padding-bottom:4px}
+.keychips{display:flex;gap:8px;overflow-x:auto;margin:.9rem -16px .2rem;padding:0 16px 4px;scrollbar-width:none}
+.keychips::-webkit-scrollbar{display:none}
 .kchip{flex-shrink:0;border:1.5px solid var(--ink);background:var(--panel);padding:.45rem .7rem}
 .kchip .kd{font-family:'Anton',sans-serif;font-size:1rem;line-height:1}
 .kchip .kl{font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.kchip.hol .kd{color:var(--green)}
 .kchip.exam{border-color:var(--red)}
 .kchip.exam .kd{color:var(--red)}
 
@@ -90,25 +98,26 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
 /* section labels */
 .slab{font-family:'Anton',sans-serif;font-size:.92rem;letter-spacing:.1em;text-transform:uppercase;margin:1.6rem 0 .7rem;border-top:3px solid var(--ink);padding-top:.55rem;display:flex;justify-content:space-between;align-items:center}
 .slab .wknav{display:flex;gap:6px}
-.slab .wknav button{background:var(--panel);border:1.5px solid var(--ink);width:30px;height:30px;font-weight:800;font-size:.9rem;line-height:1}
+.slab .wknav button{background:var(--panel);border:1.5px solid var(--ink);min-width:42px;height:40px;font-weight:800;font-size:1.1rem;line-height:1}
+.slab .wknav #wkToday{font-family:'Hanken Grotesk',sans-serif;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;padding:0 .7rem}
+#mainView>div>.slab:first-child{border-top:none;margin-top:.7rem}
 
 /* class rows */
 .cls{display:grid;grid-template-columns:92px 1fr;margin-bottom:6px;border:none}
 .cls .time{background:var(--cc,var(--ink));color:#fff;font-family:'Anton',sans-serif;font-size:1.02rem;line-height:1.1;padding:.55rem .6rem;display:flex;flex-direction:column;justify-content:center}
-.cls .time small{font-family:'Hanken Grotesk',sans-serif;font-size:.6rem;font-weight:700;opacity:.85}
-.cls .body{background:var(--panel);border:1.5px solid var(--line);border-left:none;padding:.5rem .8rem;display:flex;flex-direction:column;justify-content:center;position:relative}
+.cls .time small{font-family:'Hanken Grotesk',sans-serif;font-size:.68rem;font-weight:700;margin-top:2px}
+.cls .body{background:var(--panel);border:1.5px solid var(--line);border-left:none;padding:.6rem .8rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-width:0}
+.cls .txt{min-width:0}
 .cls .name{font-weight:800;font-size:.93rem;line-height:1.2}
 .cls .meta{font-size:.72rem;font-weight:600;color:var(--mut);margin-top:2px}
 .cls .tag{font-size:.58rem;font-weight:800;color:#fff;background:var(--cc,var(--ink));padding:.06rem .35rem;margin-left:.45rem;vertical-align:2px}
 .cls.now .body{border-color:var(--ink)}
-.cls.now .name::after{content:"● NOW";color:var(--red);font-size:.6rem;letter-spacing:.08em;margin-left:.5rem;vertical-align:2px}
-.cls.past{cursor:pointer}
-.cls.past .time{opacity:.55}
-.cls.past .body::after{content:"TAP IF MISSED";position:absolute;right:.6rem;top:50%;transform:translateY(-50%);font-size:.54rem;font-weight:800;letter-spacing:.08em;color:#c9c7bf}
-.cls.missed .time{opacity:.4}
+.cls .live{background:var(--red);color:#fff;font-size:.66rem;font-weight:800;letter-spacing:.06em;padding:.12rem .4rem;flex-shrink:0}
+.cls.past .time{background:color-mix(in srgb,var(--cc,var(--ink)) 86%,var(--paper))}
+.mk{flex-shrink:0;min-height:40px;background:var(--panel);border:1.5px solid #B9B6AC;color:var(--ink);font-size:.7rem;font-weight:800;padding:0 .65rem}
+.mk[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .cls.missed .body{background:#FBEAE8}
 .cls.missed .name{text-decoration:line-through;text-decoration-color:var(--red)}
-.cls.missed .body::after{content:"MISSED ✕";color:var(--red)}
 
 /* day groups */
 .day{margin-bottom:14px}
@@ -123,6 +132,26 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
 .day .sp .splbl{font-family:'Anton',sans-serif;font-size:.76rem;letter-spacing:.12em;margin-right:.6rem}
 .nilday{background:var(--panel);border:1.5px dashed var(--line);padding:.55rem .9rem;font-size:.78rem;font-weight:600;color:var(--mut)}
 .note-line{font-size:.74rem;font-weight:700;color:var(--green);margin-top:2px}
+
+/* week strip: jump to a day */
+.wkstrip{position:sticky;top:0;z-index:20;background:var(--paper);display:flex;gap:5px;margin:0 -16px .9rem;padding:calc(env(safe-area-inset-top,0px) + 6px) 16px 8px}
+.wkd{flex:1;min-width:0;background:var(--panel);border:1.5px solid var(--line);color:var(--ink);padding:.35rem 0 .4rem;font-size:.68rem;font-weight:700;line-height:1.25}
+.wkd b{display:block;font-family:'Anton',sans-serif;font-weight:400;font-size:1.05rem}
+.wkd .dots{display:flex;gap:3px;justify-content:center;height:6px;margin-top:3px}
+.wkd .dots i{width:6px;height:6px;background:var(--cc)}
+.wkd .dots .bar{width:20px}
+.wkd.tod{background:var(--ink);border-color:var(--ink);color:#fff}
+.wkd:disabled{opacity:.45;cursor:default}
+#tab-week .day{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 92px)}
+
+/* collapsible weeks (Term tab) */
+.wk{border-top:3px solid var(--ink)}
+.wk summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.6rem;min-height:52px;font-family:'Anton',sans-serif;font-size:.98rem;letter-spacing:.06em;text-transform:uppercase}
+.wk summary::-webkit-details-marker{display:none}
+.wk summary span{margin-left:auto;font-family:'Hanken Grotesk',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--mut);text-align:right}
+.wk summary::after{content:"+";font-size:1.2rem;width:16px;text-align:center}
+.wk[open] summary::after{content:"\2212"}
+.wks{margin-top:1.4rem}
 
 /* key dates list (Term tab) */
 .kdlist{display:flex;flex-direction:column;gap:6px;margin-bottom:.4rem}
@@ -139,9 +168,10 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
 .attrow .an{font-weight:800;font-size:.88rem}
 .attrow .ap{font-family:'Anton',sans-serif;font-size:1.05rem}
 .attrow .ap.bad{color:var(--red)}
-.attrow .abar{height:6px;background:var(--paper);border:1px solid var(--line);margin:.4rem 0}
+.attrow .abar{height:8px;background:#E4E2DA;margin:.5rem 0;position:relative}
+.attrow .abar::after{content:"";position:absolute;left:var(--req);top:-3px;bottom:-3px;width:2px;background:var(--ink)}
 .attrow .abar i{display:block;height:100%;background:var(--cc,var(--ink))}
-.attrow .as{font-size:.7rem;font-weight:700;color:var(--mut)}
+.attrow .as{font-size:.76rem;font-weight:700;color:var(--mut)}
 .attrow .as b{color:var(--ink)}
 .attrow .as .bad{color:var(--red)}
 
@@ -241,7 +271,27 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
 .crs .cf{font-size:.7rem;font-weight:600;color:var(--mut)}
 .crs .badge{margin-left:auto;font-size:.56rem;font-weight:800;letter-spacing:.12em;background:var(--ink);color:#fff;padding:.14rem .4rem;flex-shrink:0}
 .primary{width:100%;margin-top:1.5rem;background:var(--red);color:#fff;border:none;padding:1rem;font-size:.92rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-.primary:disabled{opacity:.35;cursor:not-allowed}
+.primary:disabled{background:#77747C;cursor:not-allowed}
+#saveBtn{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);box-shadow:0 0 0 8px var(--paper)}
+
+/* sign in */
+.login{padding:2.2rem 0;max-width:400px;margin:0 auto}
+.login .logo{width:72px;gap:9px;margin:0 0 1.3rem}
+.login .logo i::after{animation:none}
+.login h2{font-family:'Anton',sans-serif;font-weight:400;font-size:2.1rem;line-height:1.1;text-transform:uppercase}
+.login ul{list-style:none;margin:1.1rem 0 0;font-weight:600;font-size:.95rem}
+.login li{padding:.45rem 0 .45rem 1.5rem;position:relative}
+.login li::before{content:"";position:absolute;left:0;top:.95rem;width:10px;height:10px;background:var(--ink)}
+.login li:first-child::before{background:var(--red)}
+.login .skip{display:block;width:100%;min-height:48px;margin-top:.5rem;background:none;border:none;color:var(--ink);font-size:.88rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.login .fine{text-align:center;font-size:.78rem;font-weight:600;color:var(--mut)}
+body[data-view=loginView] .sync,body[data-view=loginView] #refreshBtn{display:none}
+
+/* touch */
+button,a,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled),a.mebtn:active{transform:translateY(1px);opacity:.85}
+.enter{animation:enter .18s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}}
 
 /* states */
 .state{padding:3.2rem 0;text-align:center}
@@ -267,7 +317,7 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
 .fixsteps b{color:var(--ink)}
 .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(140px);background:var(--ink);color:#fff;padding:.6rem 1.1rem;font-size:.78rem;font-weight:700;transition:transform .3s ease;z-index:50;white-space:nowrap}
 .toast.show{transform:translateX(-50%) translateY(0)}
-@media (prefers-reduced-motion:reduce){.toast,#splash{transition:none}.logo i::after{animation:none}.spin svg{animation-duration:2s}}
+@media (prefers-reduced-motion:reduce){.toast,#splash{transition:none}.enter{animation:none}.logo i::after{animation:none}.spin svg{animation-duration:2s}}
 .hide{display:none!important}
 </style>
 </head>
@@ -287,12 +337,11 @@ setTimeout(hideSplash,8000);
   <header>
     <div>
       <h1 id="termTitle">Term <em>IV</em></h1>
-      <div class="sub">Timetable · MBA-HRM 2025–27 · XIM · BUILD v8.7</div>
+      <div class="sub">Timetable · MBA-HRM 2025–27 · XIM · BUILD v8.8</div>
     </div>
     <div class="hbtns">
-      <button class="icon-btn" id="refreshBtn" title="Re-sync now">
+      <button class="icon-btn" id="refreshBtn" title="Sync now" aria-label="Sync now">
         <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
-        Sync
       </button>
     </div>
   </header>
@@ -314,11 +363,17 @@ setTimeout(hideSplash,8000);
     <button class="retry" id="retryBtn">Try again</button>
   </div>
 
-  <div class="state hide" id="loginView">
-    <div class="big">Your timetable, your ID</div>
-    <p>Sign in with your college Google account and your section, electives and attendance follow you on every device. Or keep everything on this device only.</p>
-    <button class="primary" id="googleBtn" style="max-width:340px">Continue with college Google</button><br>
-    <button class="retry" id="skipBtn">Skip — this device only</button>
+  <div class="login hide" id="loginView">
+    <div class="logo" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2>Your classes, sorted</h2>
+    <ul>
+      <li>Your section and courses load by themselves</li>
+      <li>Get notified when your classes change</li>
+      <li>Your attendance record on every device</li>
+    </ul>
+    <button class="primary" id="googleBtn">Continue with college Google</button>
+    <button class="skip" id="skipBtn">Skip and set up by hand</button>
+    <p class="fine">Skipping keeps everything on this device only.</p>
   </div>
 
   <div class="setup hide" id="setupView">
@@ -344,12 +399,12 @@ setTimeout(hideSplash,8000);
 </div>
 
 <div class="tabbar hide" id="tabbar"><nav>
-  <button class="tab on" data-tab="today">Today</button>
-  <button class="tab" data-tab="week">Week</button>
-  <button class="tab" data-tab="term">Term</button>
-  <button class="tab" data-tab="me">Me</button>
+  <button class="tab on" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Today</button>
+  <button class="tab" data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v15H4zM4 10h16M8.5 3v4M15.5 3v4"/></svg>Week</button>
+  <button class="tab" data-tab="term"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg>Term</button>
+  <button class="tab" data-tab="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.6-6 7.5-6s6.7 2 7.5 6"/></svg>Me</button>
 </nav></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ================= CONFIG ================= */
@@ -975,6 +1030,7 @@ const venueOf=e=>VENUE[e.section]||VENUE.whole||VENUE[prefs.section]||"";
 
 /* ================= UI BASICS ================= */
 function show(id){ ["loadingView","errorView","setupView","mainView","loginView"].forEach(v=>$(v).classList.toggle("hide",v!==id));
+  document.body.dataset.view=id;
   $("tabbar").classList.toggle("hide", id!=="mainView");
   if(id!=="loadingView")hideSplash(); }
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200);}
@@ -989,17 +1045,18 @@ function clsRow(e,dateTs,opts={}){
   if(live)cl.push("now");
   if(held&&!opts.noMark)cl.push("past");
   if(missed)cl.push("missed");
-  return `<div class="${cl.join(" ")}" style="--cc:${courseColor(e.code)}" ${held&&!opts.noMark?`data-att="${attKey(e)}"`:""}>
+  return `<div class="${cl.join(" ")}" style="--cc:${courseColor(e.code)}">
     <div class="time">${a?fmtShort(a):""}<small>${b?"– "+fmt12(b):""}</small></div>
-    <div class="body"><div class="name">${courseName(e.code)}${e.tag?`<span class="tag">${e.tag}</span>`:""}</div>
+    <div class="body"><div class="txt"><div class="name">${courseName(e.code)}${e.tag?`<span class="tag">${e.tag}</span>`:""}</div>
     <div class="meta">${e.code}${e.session?` · S${e.session}`:""} · ${venueOf(e)}${e.faculty&&FACULTY_INITIALS[e.faculty]?" · "+FACULTY_INITIALS[e.faculty]:""}</div></div>
+    ${live?`<span class="live">NOW</span>`:held&&!opts.noMark?`<button class="mk" data-att="${attKey(e)}" data-code="${e.code}" aria-pressed="${missed}" aria-label="${missed?"Missed":"Mark as missed"}: ${courseName(e.code)}, ${fmtNice(dateTs)}">${missed?"Missed":"I missed it"}</button>`:""}</div>
   </div>`;
 }
 function dayBlock(rec,opts={}){
   const isToday=rec.date===todayStamp();
   if(rec.special){
     const hol=rec.special.kind==="HOL";
-    return `<div class="day${isToday?" istoday":""}">
+    return `<div class="day${isToday?" istoday":""}" data-day="${rec.date}">
       <div class="dhead"><span class="dname">${fmtNice(rec.date)}${isToday?'<span class="tdy">TODAY</span>':""}</span></div>
       <div class="sp${hol?" hol":rec.special.kind==="EXAM"?" exam":""}"><span class="splbl">${rec.special.kind==="EXAM"?"EXAM":hol?"HOLIDAY":"NOTE"}</span>${esc(rec.special.text)}</div>
       ${(()=>{const ex=myExams(rec.date);
@@ -1007,7 +1064,7 @@ function dayBlock(rec,opts={}){
         return rec.special.kind==="EXAM"?`<div class="nilday">${noExamText(rec.date)}</div>`:"";})()}</div>`;
   }
   const mine=myEntries(rec);
-  return `<div class="day${isToday?" istoday":""}">
+  return `<div class="day${isToday?" istoday":""}" data-day="${rec.date}">
     <div class="dhead"><span class="dname">${fmtNice(rec.date)}${isToday?'<span class="tdy">TODAY</span>':""}</span>
     <span class="dcount">${mine.length} ${mine.length===1?"class":"classes"}</span></div>
     ${mine.length?mine.map(e=>clsRow(e,rec.date,opts)).join(""):`<div class="nilday">No classes for you</div>`}
@@ -1027,9 +1084,10 @@ function upNextHTML(){
       const mins=live?b-m:a-m;
       const hhmm=mins>=60?Math.floor(mins/60)+"h "+(mins%60)+"m":mins+" min";
       return `<div class="hero">
-        <div class="h-count">${live?"NOW":"IN "+hhmm}</div>
+        <div class="h-top"><div class="h-count">${live?"NOW":"IN "+hhmm}</div><div class="h-room"><small>Room</small>${venueOf(e)}</div></div>
         <div class="h-what">${courseName(e.code)}${e.session?` · S${e.session}`:""}</div>
-        <div class="h-meta">${live?"Ends "+fmt12(SLOTS[e.slot][1]):"Starts "+fmt12(SLOTS[e.slot][0])} · ${venueOf(e)} · ${courseFac(e.code)}</div>
+        <div class="h-meta">${live?"Ends "+fmt12(SLOTS[e.slot][1]):"Starts "+fmt12(SLOTS[e.slot][0])}${live?" · "+hhmm+" left":""} · ${FACULTY_INITIALS[e.faculty]||courseFac(e.code)}</div>
+        ${live?`<div class="h-prog"><i style="width:${Math.round((m-a)/(b-a)*100)}%"></i></div>`:""}
       </div>`;
     }
   }
@@ -1070,7 +1128,7 @@ function keyChipsHTML(){
   if(!ups.length)return"";
   return `<div class="keychips">`+ups.map(d=>{
     const days=Math.round((d.date-ts)/86400000);
-    return `<div class="kchip ${d.special.kind==="EXAM"?"exam":""}">
+    return `<div class="kchip ${d.special.kind==="EXAM"?"exam":d.special.kind==="HOL"?"hol":""}">
       <div class="kd">${days===0?"TODAY":days+(days===1?" day":" days")}</div>
       <div class="kl">${esc(d.special.text.length>26?d.special.text.slice(0,24)+"…":d.special.text)} · ${fmtNice(d.date)}</div></div>`;
   }).join("")+`</div>`;
@@ -1080,7 +1138,16 @@ function diffHTML(){
   return `<div class="diffcard"><h3>Schedule changed</h3><ul>${pendingDiff.items.slice(0,8).map(i=>`<li>${i}</li>`).join("")}</ul>
     <button class="dismiss" id="diffDismiss">Got it</button></div>`;
 }
+// With nothing left today, show what to prepare for next.
+function nextDayHTML(ts,rec,mine){
+  if(mine.some(e=>nowMin()<=slotRange(e.slot)[1])||(rec&&rec.special&&rec.special.kind==="EXAM"))return"";
+  const next=data.days.find(d=>d.date>ts&&!d.special&&myEntries(d).length);
+  if(!next)return"";
+  const name=Math.round((next.date-ts)/86400000)===1?"Tomorrow":fmtNice(next.date);
+  return `<div class="slab">${name}</div>`+myEntries(next).map(e=>clsRow(e,next.date)).join("");
+}
 function renderToday(){
+  const chipsAt=document.querySelector(".keychips")?.scrollLeft||0;
   const ts=todayStamp(),rec=data.days.find(d=>d.date===ts);
   const mine=rec&&!rec.special?myEntries(rec):[];
   const later=mine.filter(e=>nowMin()<=slotRange(e.slot)[1]).slice(1);
@@ -1091,10 +1158,12 @@ function renderToday(){
   const pendNote=pend&&!isApprover?`<div class="pending"><span class="pd"></span>A schedule update is awaiting review — showing the last approved version.</div>`:"";
   const reviewPanel=pend&&isApprover?reviewHTML():"";
   $("tab-today").innerHTML=
-    `<div class="upnext"><span class="lbl">Up next</span>${upNextHTML()}</div>`
+    `<div class="upnext"><span class="lbl">${new Date(ts).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}</span>${upNextHTML()}</div>`
     +ovHTML+pendNote+reviewPanel+diffHTML()+promptCardHTML()+keyChipsHTML()
     +(later.length?`<div class="slab">Later today</div>`+later.map(e=>clsRow(e,ts)).join(""):"")
-    +(done.length?`<div class="slab">Earlier · tap if you missed one</div>`+done.map(e=>clsRow(e,ts)).join(""):"");
+    +nextDayHTML(ts,rec,mine)
+    +(done.length?`<div class="slab">Earlier today</div>`+done.map(e=>clsRow(e,ts)).join(""):"");
+  const chips=document.querySelector(".keychips"); if(chips)chips.scrollLeft=chipsAt;
   const d=$("diffDismiss");
   if(d)d.addEventListener("click",()=>{pendingDiff=null;sSet("tt-diff",null);renderTab();});
   document.querySelectorAll("[data-ovdel]").forEach(b=>b.addEventListener("click",()=>deactivateOverride(b.dataset.ovdel)));
@@ -1129,18 +1198,44 @@ function reviewHTML(){
 
 /* ================= TAB: WEEK ================= */
 let weekOffset=0;
+// Open on the week that still has something in it: on a Sunday that's next week.
+function defaultWeek(){
+  const next=data.days.find(d=>d.date>=todayStamp()&&(d.special||myEntries(d).length));
+  return next?Math.round((weekKey(next.date)-weekKey(todayStamp()))/604800000):0;
+}
+function weekStripHTML(base,recs){
+  let html="";
+  for(let i=0;i<7;i++){
+    const x=new Date(base);x.setDate(x.getDate()+i);
+    const t=x.getTime(),rec=recs.find(r=>r.date===t);
+    if(i===6&&!rec)continue;
+    const mine=rec&&!rec.special?myEntries(rec):[],k=rec&&rec.special&&rec.special.kind;
+    const what=k?rec.special.text:mine.length+(mine.length===1?" class":" classes");
+    html+=`<button class="wkd${t===todayStamp()?" tod":""}" data-goto="${t}" ${rec?"":"disabled"} aria-label="${fmtNice(t)}, ${esc(what)}">${x.toLocaleDateString("en-GB",{weekday:"short"})}<b>${x.getDate()}</b>
+      <span class="dots">${k?`<i class="bar" style="--cc:var(--${k==="HOL"?"green":k==="EXAM"?"red":"mut"})"></i>`:mine.map(e=>`<i style="--cc:${courseColor(e.code)}"></i>`).join("")}</span></button>`;
+  }
+  return `<div class="wkstrip">${html}</div>`;
+}
+function goToDay(t,smooth){
+  const el=document.querySelector(`#tab-week [data-day="${t}"]`);
+  if(el)el.scrollIntoView({behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto",block:"start"});
+}
 function renderWeek(){
   const base=weekKey(todayStamp())+weekOffset*7*86400000;
   const recs=data.days.filter(d=>weekKey(d.date)===base);
   const label=weekOffset===0?"This week":weekOffset===1?"Next week":"Week of "+new Date(base).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
   $("tab-week").innerHTML=
-    `<div class="slab">${label}<span class="wknav"><button id="wkPrev" aria-label="Previous week">‹</button><button id="wkNext" aria-label="Next week">›</button></span></div>`
+    `<div class="slab">${label}<span class="wknav">${weekOffset?`<button id="wkToday">This week</button>`:""}<button id="wkPrev" aria-label="Previous week">‹</button><button id="wkNext" aria-label="Next week">›</button></span></div>`
+    +weekStripHTML(base,recs)
     +(recs.length?recs.map(r=>dayBlock(r)).join(""):`<div class="nilday">Nothing scheduled this week.</div>`);
   $("wkPrev").addEventListener("click",()=>{weekOffset--;renderWeek();});
   $("wkNext").addEventListener("click",()=>{weekOffset++;renderWeek();});
+  const wt=$("wkToday"); if(wt)wt.addEventListener("click",()=>{weekOffset=0;renderWeek();});
+  document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>goToDay(b.dataset.goto,true)));
 }
 
 /* ================= TAB: TERM ================= */
+const openWeeks=new Map();                    // survives the re-render after each sync
 function renderTerm(){
   const ts=todayStamp();
   const specials=data.days.filter(d=>d.special&&d.date>=ts);
@@ -1161,11 +1256,17 @@ function renderTerm(){
     :`<div class="nilday">No key dates left.</div>`)
     +(hiddenCount>0?`<button class="kdmore" id="kdMore">+ ${hiddenCount} more key date${hiddenCount>1?"s":""}</button>`:"")
     +`</div>`;
-  for(const[k,recs]of[...groups.entries()].sort((a,b)=>a[0]-b[0])){
-    html+=`<div class="slab">Week of ${new Date(k).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</div>`
-      +recs.map(r=>dayBlock(r)).join("");
-  }
+  html+=`<div class="wks">`;
+  [...groups.entries()].sort((a,b)=>a[0]-b[0]).forEach(([k,recs],i)=>{
+    const n=recs.reduce((s,r)=>s+(r.special?0:myEntries(r).length),0);
+    const sp=[...new Set(recs.filter(r=>r.special).map(r=>r.special.text))];
+    const sum=[n?n+(n===1?" class":" classes"):"",sp.length>1?sp.length+" key dates":esc(sp[0]||"")].filter(Boolean).join(" · ")||"No classes";
+    html+=`<details class="wk" data-wk="${k}" ${(openWeeks.get(k)??i===0)?"open":""}><summary>Week of ${new Date(k).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}<span>${sum}</span></summary>`
+      +recs.map(r=>dayBlock(r)).join("")+`</details>`;
+  });
+  html+=`</div>`;
   $("tab-term").innerHTML=html;
+  document.querySelectorAll(".wk summary").forEach(s=>s.addEventListener("click",()=>openWeeks.set(+s.parentNode.dataset.wk,!s.parentNode.open)));
   const kt=$("kdToggle"), km=$("kdMore");
   const flip=()=>{keyDatesOpen=!keyDatesOpen;renderTerm();};
   if(kt)kt.addEventListener("click",flip);
@@ -1197,12 +1298,12 @@ function renderMe(){
   const st=attStats();
   $("tab-me").innerHTML=
     `<div class="slab">Attendance · ${Math.round(ATT_REQ*100)}% needed</div><div class="pending" style="background:#EEF;border-color:#88A;color:#445;margin:0 0 .6rem"><span class="pd" style="background:#88A"></span>These are your own tapped records — not the official register. Always confirm the real attendance figure with your faculty.</div>
-    <div class="att">${st.map(s=>{
+    <div class="att" style="--req:${ATT_REQ*100}%">${st.map(s=>{
       const p=Math.round(s.pct*100);
       return `<div class="attrow" style="--cc:${courseColor(s.code)}">
         <div class="top"><span class="an">${courseName(s.code)}</span><span class="ap ${s.canMiss<0?"bad":""}">${s.held?p+"%":"—"}</span></div>
-        <div class="abar"><i style="width:${s.held?p:100}%"></i></div>
-        <div class="as">${s.attended}/${s.held} attended · ${s.total-s.held} to go · ${
+        <div class="abar"><i style="width:${s.held?p:0}%"></i></div>
+        <div class="as">${s.held?`${s.attended}/${s.held} attended · ${s.total-s.held} to go`:`${s.total} classes this term`} · ${
           s.canMiss>=0?`can miss <b>${s.canMiss}</b> more`:`<span class="bad">over the limit by ${-s.canMiss}</span>`}</div>
       </div>`;}).join("")}</div>
     <div class="slab">Profile</div>
@@ -1257,7 +1358,7 @@ function renderMe(){
       <div class="mv">This app mirrors the official class schedule. Open it anytime to cross-check.</div>
       <div class="mebtns"><a class="mebtn alt" href="${SHEET_VIEW_URL}" target="_blank" rel="noopener">↗ Open official sheet</a></div></div>
     <div class="mecard"><div class="mt">Data</div>
-      <div class="mv">${fetchedAt?"Synced "+fmtDateClock(fetchedAt):"—"} · auto-updates from the college sheet · BUILD v8.7</div></div><div class="mecard" style="opacity:.85"><div class="mt">About</div><div class="mv" style="font-weight:600;color:var(--mut)">A student-built tool for the MBA-HRM 2025–27 batch. <strong>Not an official XIM University application.</strong> The schedule mirrors the official sheet; if anything conflicts, the official sheet and your faculty are the final word.</div></div>`;
+      <div class="mv">${fetchedAt?"Synced "+fmtDateClock(fetchedAt):"—"} · auto-updates from the college sheet · BUILD v8.8</div></div><div class="mecard" style="opacity:.85"><div class="mt">About</div><div class="mv" style="font-weight:600;color:var(--mut)">A student-built tool for the MBA-HRM 2025–27 batch. <strong>Not an official XIM University application.</strong> The schedule mirrors the official sheet; if anything conflicts, the official sheet and your faculty are the final word.</div></div>`;
   const oab=$("ovAddBtn"); if(oab)oab.addEventListener("click",submitOverride);
   const pOn=$("pushOn"),pOff=$("pushOff");
   if(pOn)pOn.addEventListener("click",enablePush);
@@ -1273,13 +1374,23 @@ function renderMe(){
 function renderTab(){
   if(!data||!prefs)return;
   ["today","week","term","me"].forEach(t=>$("tab-"+t).classList.toggle("hide",t!==curTab));
-  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===curTab));
+  document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.tab===curTab;b.classList.toggle("on",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");});
   if(curTab==="today")renderToday();
   if(curTab==="week")renderWeek();
   if(curTab==="term")renderTerm();
   if(curTab==="me")renderMe();
 }
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{curTab=b.dataset.tab;if(b.dataset.tab==="week")weekOffset=0;renderTab();}));
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+  curTab=b.dataset.tab;
+  if(curTab==="week")weekOffset=defaultWeek();
+  renderTab();
+  const el=$("tab-"+curTab);
+  el.classList.remove("enter");void el.offsetWidth;el.classList.add("enter");
+  scrollTo(0,0);
+  // midweek, start at today rather than at Monday
+  const first=el.querySelector("[data-day]");
+  if(curTab==="week"&&weekOffset===0&&first&&+first.dataset.day!==todayStamp())goToDay(todayStamp());
+}));
 function renderMain(){show("mainView");renderTab();}
 
 /* attendance marking via event delegation */
@@ -1295,6 +1406,9 @@ $("mainView").addEventListener("click",ev=>{
   if(user)sSet("tt-att-unsaved-t"+TERM.id,user.id);
   saveCloud(true);
   renderTab();
+  const again=document.querySelector(`[data-att="${k}"]`); if(again)again.focus({preventScroll:true});
+  const s=attStats().find(x=>x.code===el.dataset.code);
+  if(s)toast((attendance[k]?"Marked as missed":"Marked as attended")+" · "+s.code+": "+(s.canMiss>=0?"can miss "+s.canMiss+" more":"over the limit by "+-s.canMiss));
 });
 
 /* ================= SETUP ================= */
@@ -1306,10 +1420,10 @@ function renderSetup(){
   $("setupBanner").innerHTML=roster?`<div class="roster"><b>Found you: ${esc(roster.name)} · ${roster.roll}</b>
     <span>Section ${roster.section||"?"} ${roster.courses.length?`and your ${roster.courses.length} courses are loaded from the official enrollment list. Edit below if anything looks wrong.`:`is loaded from the official enrollment list. ${TERM.name} electives aren't loaded yet, so pick yours below.`}</span></div>`:"";
   $("setupHint").classList.toggle("hide",!!roster);
-  document.querySelectorAll(".seg").forEach(b=>b.classList.toggle("on",b.dataset.sec===draft.section));
+  document.querySelectorAll(".seg").forEach(b=>{b.classList.toggle("on",b.dataset.sec===draft.section);b.setAttribute("aria-pressed",b.dataset.sec===draft.section);});
   $("courseList").innerHTML=data.courses.map(c=>{
     const on=draft.courses.has(c.code);
-    return `<button class="crs ${on?"on":""}" style="--cc:${courseColor(c.code)}" data-code="${c.code}" ${c.type==="Core"?'data-core="1"':""}>
+    return `<button class="crs ${on?"on":""}" aria-pressed="${on}" style="--cc:${courseColor(c.code)}" data-code="${c.code}" ${c.type==="Core"?'data-core="1"':""}>
       <span class="box">${on?"✓":""}</span>
       <span><span class="cn">${esc(c.name)}</span><br><span class="cf">${c.code}${c.faculty?" · "+esc(c.faculty):""}</span></span>
       ${c.type==="Core"?'<span class="badge">CORE</span>':""}</button>`;
@@ -1318,20 +1432,24 @@ function renderSetup(){
     if(b.dataset.core){toast("Core courses are always included");return;}
     const code=b.dataset.code;
     draft.courses.has(code)?draft.courses.delete(code):draft.courses.add(code);
-    b.classList.toggle("on");b.querySelector(".box").textContent=draft.courses.has(code)?"✓":"";
+    b.classList.toggle("on");b.setAttribute("aria-pressed",draft.courses.has(code));b.querySelector(".box").textContent=draft.courses.has(code)?"✓":"";
     validate();
   }));
-  validate();show("setupView");
+  validate();show("setupView");scrollTo(0,0);
 }
-function validate(){$("saveBtn").disabled=!(draft.section&&draft.courses.size>0);}
+function validate(){
+  const n=draft.courses.size,b=$("saveBtn");
+  b.disabled=!(draft.section&&n);
+  b.textContent=!draft.section?"Pick your section":!n?"Pick your courses":`Show my timetable · ${n} course${n===1?"":"s"}`;
+}
 document.querySelectorAll(".seg").forEach(b=>b.addEventListener("click",()=>{
   draft.section=b.dataset.sec;
-  document.querySelectorAll(".seg").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".seg").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b);});
   validate();
 }));
 $("saveBtn").addEventListener("click",()=>{
   prefs={section:draft.section,courses:[...draft.courses]};
-  sSet("tt-prefs-t"+TERM.id,prefs);saveCloud();curTab="today";renderMain();
+  sSet("tt-prefs-t"+TERM.id,prefs);saveCloud();curTab="today";renderMain();scrollTo(0,0);
 });
 
 /* ================= ICS ================= */
@@ -1479,7 +1597,7 @@ async function boot(){
     const parts=TERM.name.split(" ");
     h1.innerHTML=parts[0]+" <em>"+parts.slice(1).join(" ")+"</em>";
   }
-  if(sub)sub.textContent="Timetable \u00b7 MBA-HRM 2025\u201327 \u00b7 XIM \u00b7 "+TERM.name;
+  if(sub)sub.textContent="MBA-HRM 2025\u201327 \u00b7 XIM";
   initSB();await checkAuth();
   prefs=sGet("tt-prefs-t"+TERM.id) || null;
   attendance=sGet("tt-att-t"+TERM.id)||{};
