@@ -35,7 +35,7 @@ self.addEventListener("push", e => {
   e.waitUntil(Promise.all([refreshOpenApps, self.registration.showNotification(d.title, {
     body: d.body,
     icon: "./icon-192.png",
-    badge: "./icon-192.png",
+    badge: "./badge-96.png",
     tag: "tt-change",
     renotify: true,
     silent: false,
