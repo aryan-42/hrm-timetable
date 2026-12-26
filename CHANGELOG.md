@@ -1,7 +1,7 @@
 # Changelog
 
 ## v8.8
-- Shorter header, tab icons, and larger text and buttons throughout.
+- Shorter header, and larger text and buttons throughout.
 - Today: the room and time left are prominent, and once classes are over the next
   class day is listed. For courses split between professors it names the right one.
 - Week: a strip of days to jump between. It opens on today, or on the next week with

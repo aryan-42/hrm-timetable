@@ -56,10 +56,9 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
   background:var(--panel);border:2px solid var(--ink);
   box-shadow:4px 4px 0 var(--ink);
 }
-.tab{flex:1;background:none;border:none;color:var(--mut);padding:.5rem 0 .45rem;font-size:.66rem;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.tab{flex:1;background:none;border:none;color:var(--mut);padding:.75rem 0;font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 .tab.on{background:var(--ink);color:#fff}
-.tab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
-.tab.on svg{stroke:#FF6A5C}
+.tab.on::before{content:"● ";color:var(--red);font-size:.5rem;vertical-align:2px}
 
 /* up next hero */
 .upnext{margin:1rem 0 .4rem}
@@ -399,10 +398,10 @@ setTimeout(hideSplash,8000);
 </div>
 
 <div class="tabbar hide" id="tabbar"><nav>
-  <button class="tab on" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Today</button>
-  <button class="tab" data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v15H4zM4 10h16M8.5 3v4M15.5 3v4"/></svg>Week</button>
-  <button class="tab" data-tab="term"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg>Term</button>
-  <button class="tab" data-tab="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.6-6 7.5-6s6.7 2 7.5 6"/></svg>Me</button>
+  <button class="tab on" data-tab="today">Today</button>
+  <button class="tab" data-tab="week">Week</button>
+  <button class="tab" data-tab="term">Term</button>
+  <button class="tab" data-tab="me">Me</button>
 </nav></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
