@@ -1,5 +1,16 @@
 # Changelog
 
+## v8.6
+- **Security:** look-alike email domains no longer count as a college account, and
+  registering a device for notifications now requires one. Run
+  `db/migrations/2026-12-college-email-policies.sql` in Supabase.
+- **Security:** override text and text from the sheet are escaped everywhere they are shown.
+- Install card on the Today tab, with a button on Android and computers and steps on
+  iPhone. Only one of the install and notification cards shows at a time.
+- Named holidays such as Republic Day and Holi show as green holidays, not red notes.
+- Class times use the 12-hour clock, matching exams and notifications.
+- **Fixed:** attendance marked without internet was overwritten by the older cloud copy.
+
 ## v8.5
 - **Term VI**: 4 Jan to 31 Mar 2027, seven courses. Courses not split into sections
   show CR-330 for everyone, as in the sheet's Venue column.
