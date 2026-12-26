@@ -13,7 +13,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
   --paper:#F7F6F2; --panel:#FFFFFF; --ink:#18181B; --mut:#6E6E76;
@@ -248,24 +247,47 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
 .state{padding:3.2rem 0;text-align:center}
 .state .big{font-family:'Anton',sans-serif;font-size:1.5rem;text-transform:uppercase;margin-bottom:.6rem}
 .state p{color:var(--mut);font-weight:600;font-size:.88rem;max-width:420px;margin:0 auto .4rem}
-.loader{width:28px;height:28px;background:var(--red);margin:0 auto 1.1rem;animation:flip 1s ease-in-out infinite}
-@keyframes flip{50%{transform:rotate(90deg) scale(.8)}100%{transform:rotate(180deg)}}
+/* the app icon's three rows, filling in like a day's classes */
+.logo{width:48px;margin:0 auto 1.1rem;display:grid;gap:6px}
+.logo i{display:block;height:0;padding-top:23%;position:relative;background:linear-gradient(var(--lead,var(--ink)) 0 0) left/26% 100% no-repeat}
+.logo i:first-child{--lead:var(--red);--bar:#F0C9C4}
+.logo i::after{content:"";position:absolute;inset:0 0 0 29%;background:var(--bar,#D9D6CC);transform-origin:left;animation:fill 1.5s cubic-bezier(.3,0,.2,1) infinite both}
+.logo i:nth-child(2)::after{animation-delay:.15s}
+.logo i:nth-child(3)::after{animation-delay:.3s}
+@keyframes fill{0%{transform:scaleX(0)}45%,80%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+#splash{position:fixed;inset:0;z-index:100;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .2s}
+#splash.out{opacity:0;pointer-events:none}
+#splash .logo{width:104px;gap:12px;margin:0 0 1.7rem;--lead:#E8E3D6;--bar:#3A3A43}
+#splash .logo i:first-child{--lead:var(--red);--bar:#5E2C27}
+.sp-name{font-family:'Anton',sans-serif;font-size:2rem;line-height:1;text-transform:uppercase;letter-spacing:.02em}
+.sp-sub{margin-top:.6rem;font-size:.66rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#A3A3AB}
 .state.error .big{color:var(--red)}
 .retry{margin-top:1.1rem;background:var(--panel);border:2px solid var(--ink);padding:.65rem 1.3rem;font-size:.82rem;font-weight:800;text-transform:uppercase}
 .fixsteps{background:var(--panel);border:1.5px solid var(--line);padding:1rem 1.1rem;margin:1rem auto 0;max-width:420px;text-align:left;font-size:.83rem;color:var(--mut);font-weight:600}
 .fixsteps b{color:var(--ink)}
 .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(140px);background:var(--ink);color:#fff;padding:.6rem 1.1rem;font-size:.78rem;font-weight:700;transition:transform .3s ease;z-index:50;white-space:nowrap}
 .toast.show{transform:translateX(-50%) translateY(0)}
-@media (prefers-reduced-motion:reduce){.toast{transition:none}.loader,.spin svg{animation-duration:2s}}
+@media (prefers-reduced-motion:reduce){.toast,#splash{transition:none}.logo i::after{animation:none}.spin svg{animation-duration:2s}}
 .hide{display:none!important}
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Loading your timetable">
+  <div class="logo" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="sp-name">Timetable</div>
+  <div class="sp-sub">MBA-HRM 2025–27 · XIM</div>
+</div>
+<script>
+// Opening screen: show() removes it once there is something to see. The timer is a
+// fallback, so a failed script or a hung network can't leave it covering the app.
+function hideSplash(){var s=document.getElementById("splash");if(!s)return;s.classList.add("out");setTimeout(function(){s.remove();},250);}
+setTimeout(hideSplash,8000);
+</script>
 <div class="wrap">
   <header>
     <div>
       <h1 id="termTitle">Term <em>IV</em></h1>
-      <div class="sub">Timetable · MBA-HRM 2025–27 · XIM · BUILD v8.6</div>
+      <div class="sub">Timetable · MBA-HRM 2025–27 · XIM · BUILD v8.7</div>
     </div>
     <div class="hbtns">
       <button class="icon-btn" id="refreshBtn" title="Re-sync now">
@@ -277,7 +299,7 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
   <div class="sync" id="syncBar"><span class="led"></span><span id="syncText">Connecting…</span><a id="officialLink" href="#" target="_blank" rel="noopener">Official sheet ↗</a></div>
 
   <div class="state" id="loadingView">
-    <div class="loader"></div>
+    <div class="logo" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="big">Reading the live schedule</div>
     <p id="loadingMsg">Fetching this term's sheet.</p>
   </div>
@@ -328,6 +350,7 @@ header h1::before{content:"";width:.62em;height:.62em;background:var(--red);disp
   <button class="tab" data-tab="me">Me</button>
 </nav></div>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ================= CONFIG ================= */
 const SUPA_URL = "https://atfkuxvjrypsdxxmsmnm.supabase.co";
@@ -952,7 +975,8 @@ const venueOf=e=>VENUE[e.section]||VENUE.whole||VENUE[prefs.section]||"";
 
 /* ================= UI BASICS ================= */
 function show(id){ ["loadingView","errorView","setupView","mainView","loginView"].forEach(v=>$(v).classList.toggle("hide",v!==id));
-  $("tabbar").classList.toggle("hide", id!=="mainView"); }
+  $("tabbar").classList.toggle("hide", id!=="mainView");
+  if(id!=="loadingView")hideSplash(); }
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200);}
 function setSync(st,m){$("syncBar").className="sync"+(st?" "+st:"");$("syncText").textContent=m;}
 
@@ -1233,7 +1257,7 @@ function renderMe(){
       <div class="mv">This app mirrors the official class schedule. Open it anytime to cross-check.</div>
       <div class="mebtns"><a class="mebtn alt" href="${SHEET_VIEW_URL}" target="_blank" rel="noopener">↗ Open official sheet</a></div></div>
     <div class="mecard"><div class="mt">Data</div>
-      <div class="mv">${fetchedAt?"Synced "+fmtDateClock(fetchedAt):"—"} · auto-updates from the college sheet · BUILD v8.6</div></div><div class="mecard" style="opacity:.85"><div class="mt">About</div><div class="mv" style="font-weight:600;color:var(--mut)">A student-built tool for the MBA-HRM 2025–27 batch. <strong>Not an official XIM University application.</strong> The schedule mirrors the official sheet; if anything conflicts, the official sheet and your faculty are the final word.</div></div>`;
+      <div class="mv">${fetchedAt?"Synced "+fmtDateClock(fetchedAt):"—"} · auto-updates from the college sheet · BUILD v8.7</div></div><div class="mecard" style="opacity:.85"><div class="mt">About</div><div class="mv" style="font-weight:600;color:var(--mut)">A student-built tool for the MBA-HRM 2025–27 batch. <strong>Not an official XIM University application.</strong> The schedule mirrors the official sheet; if anything conflicts, the official sheet and your faculty are the final word.</div></div>`;
   const oab=$("ovAddBtn"); if(oab)oab.addEventListener("click",submitOverride);
   const pOn=$("pushOn"),pOff=$("pushOff");
   if(pOn)pOn.addEventListener("click",enablePush);

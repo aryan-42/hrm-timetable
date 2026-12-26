@@ -86,7 +86,7 @@ A held update still appears in the approver's review panel, exactly as before.
 | File | Purpose |
 |------|---------|
 | `index.html` | The entire app — HTML, CSS and JS in one file |
-| `sw.js`, `manifest.webmanifest`, `icon-*.png` | PWA shell, offline support, install icons |
+| `sw.js`, `manifest.webmanifest`, `icon-*.png`, `badge-96.png` | PWA shell, offline support, install and notification icons |
 | `timetable-data-bridge.gs` | Apps Script: reads the sheets, strips strikethrough, pushes to staging |
 | `netlify.toml` | Hosting config, security headers, cache policy |
 | `db/schema.sql` | Database schema and RLS policies (reference; no student data) |

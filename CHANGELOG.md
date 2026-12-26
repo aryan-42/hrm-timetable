@@ -1,5 +1,12 @@
 # Changelog
 
+## v8.7
+- New opening screen: the logo's rows fill in on a dark background until the timetable
+  is ready. It never delays the app, and clears after 8 seconds if something is stuck.
+- Separate Android (maskable) icon with the artwork inside the safe area, and a dark
+  startup background, so the logo no longer sits on white.
+- Notifications use a white outline badge instead of a solid square in the status bar.
+
 ## v8.6
 - **Security:** look-alike email domains no longer count as a college account, and
   registering a device for notifications now requires one. Run
